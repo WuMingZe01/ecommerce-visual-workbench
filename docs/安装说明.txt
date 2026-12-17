@@ -1,27 +1,31 @@
-电商视觉工作台（dsh-visual-workbench 1.1.0）安装说明
+电商视觉工作台（dsh-visual-workbench 1.1.1）安装说明
 
 一、项目说明
 提供文生图、图片编辑、文生视频、图生视频四个模型榜单。支持排名变化、价格与趋势查询、每日定时采集和本地历史。
-当前先开源插件代码。独立采集仍需本机 Python 和各自的 Artificial Analysis（AA）API Key。保持每日 09:00 定时与本地历史，不发布 AA 数据。
+当前先开源插件代码。独立采集仍需各自的 Artificial Analysis（AA）API Key。保持每日 09:00 定时与本地历史，不发布 AA 数据。
 
 二、安装
-首选社区插件市场 dsh-market。收录后可在市场搜索“视觉工作台”或 ecommerce-visual-workbench 安装。
+首选社区插件市场 dsh-market。市场收录后可搜索“视觉工作台”或 ecommerce-visual-workbench 安装。
 若市场内暂未搜到，可直接用以下 GitHub Release 地址安装，不需要本地包：
 1. 打开 DSH NEXT 桌面版，在左侧“插件”→“添加插件”。
 2. 粘贴地址：
    https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/latest/download/dsh-visual-workbench.tgz
 3. 核对来源后，按界面提示安装并立即启用。按提示重载或重启 DSH。
 4. 从旧版 .tgz 切换需要迁移一次。请保留本地数据目录，不要清除，以免丢失历史。
-5. 若添加时提示已安装，先留存 %LOCALAPPDATA%/DSHVisualWorkbench。再在插件管理器中仅卸载旧插件，然后通过上面的链接安装。
+5. 若添加时提示已安装，先留存原数据目录（Windows 为 %LOCALAPPDATA%/DSHVisualWorkbench，Mac 为 ~/AppData/Local/DSHVisualWorkbench）。再在插件管理器中仅卸载旧插件，然后通过上面的链接安装。
+6. 从 1.1.0 升级时，在“插件”→“添加插件”粘贴固定链接：
+   https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v1.1.1/dsh-visual-workbench.tgz
+   按提示重载并核对版本为 1.1.1，避免使用 latest 链接遇到缓存。
 
 三、运行环境与权限
-- 本版本面向 DSH NEXT 2.0.28 桌面版（Windows）。
-- 独立采集需要本机安装 Python 3.11。需确保 python 命令在 PATH 中。
-- 重启 DSH 后，在左侧打开“视觉工作台”，点击“配置密钥”。在 Windows 原生掩码输入框中录入自己的 AA API Key。已配置时按钮显示“更新密钥”。申请说明：
+- 本版本面向 DSH NEXT 2.0.28 桌面版（Windows 与 Mac）。Mac 真机尚未验证。
+- 重启 DSH 后，在左侧打开“视觉工作台”，点击“配置密钥”录入自己的 AA API Key。已配置时按钮显示“更新密钥”。Windows 与 Mac 均需各自的 AA API Key。申请说明：
   https://artificialanalysis.ai/data-api/docs
-- 定时采集会使用 API Key 向 AA 官方接口认证。密钥保存在本机 Windows 凭据管理器，不经过页面。密钥不会共享给其他用户，也不会上传到仓库。
-- 数据目录为 %LOCALAPPDATA%/DSHVisualWorkbench（可用 VWB_DATA_DIR 覆盖）。本地历史仅保存在本机，不会上传到仓库或提供给他人。
-- 插件不需要 GitHub 授权。除本机 Python 和访问相关数据源、检查更新所需的网络外，无需其他权限。
+- Windows：独立采集需要本机安装 Python 3.11（含 Tkinter），并确保 python 命令在 PATH 中。密钥使用 Windows 原生掩码输入框录入，保存在 Windows 凭据管理器。
+- Mac：无需安装 Python。密钥使用系统隐藏输入框录入，保存在系统默认钥匙串。若授权失败，请检查登录钥匙串是否已解锁并确认授权。
+- 定时采集会使用 API Key 向 AA 官方接口认证。密钥保存在本机（Windows 凭据管理器或 Mac 默认钥匙串），不经过页面。密钥不会共享给其他用户，也不会上传到仓库。
+- 两端沿用原有数据目录，不迁移。Windows 为 %LOCALAPPDATA%/DSHVisualWorkbench，Mac 为 ~/AppData/Local/DSHVisualWorkbench（可用 VWB_DATA_DIR 覆盖）。本地历史仅保存在本机，不会上传到仓库或提供给他人。
+- 插件不需要 GitHub 授权。除 Windows 本机 Python 和访问相关数据源、检查更新所需的网络外，无需其他权限。
 
 四、定时任务与本地历史
 - 首次安装（首次启动）默认启用定时任务并立即刷新一次。此后每日北京时间 09:00 执行。

@@ -676,7 +676,7 @@ export default function VisualWorkbench() {
               className="vwb-btn"
               onClick={handleConfigure}
               disabled={Boolean(actionBusy)}
-              title="在 Windows 原生掩码输入框中录入 AA API Key，不经过页面"
+              title="使用系统安全输入框录入 AA API Key，不经过页面"
             >
               {actionBusy === 'configure' ? '等待录入…' : appState && appState.configured ? '更新密钥' : '配置密钥'}
             </button>

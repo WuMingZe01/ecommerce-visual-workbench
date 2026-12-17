@@ -687,7 +687,7 @@ test('credential 导出异步 API、固定新旧凭据目标与辅助脚本路�
   }
 
   const fake = fakeSpawn(jsonReply({ present: true }));
-  const cred = createCredential({ spawn: fake.spawn, python: 'mock-python' });
+  const cred = createCredential({ spawn: fake.spawn, python: 'mock-python', platform: 'win32' });
   assert.equal(await cred.hasKey(), true);
   assert.equal(fake.calls.length, 1);
   assert.equal(fake.calls[0].command, 'mock-python');
@@ -698,6 +698,7 @@ test('hasKey / readKey / configureKey 严格映射辅助程序返回', async () 
   const present = fakeSpawn(jsonReply({ present: true }));
   const credPresent = createCredential({
     spawn: present.spawn,
+    platform: 'win32',
     python: 'mock-python',
     helperPath: HELPER_PATH
   });
@@ -707,6 +708,7 @@ test('hasKey / readKey / configureKey 严格映射辅助程序返回', async () 
   const absent = fakeSpawn(jsonReply({ present: false }));
   const credAbsent = createCredential({
     spawn: absent.spawn,
+    platform: 'win32',
     python: 'mock-python',
     helperPath: HELPER_PATH
   });
@@ -715,6 +717,7 @@ test('hasKey / readKey / configureKey 严格映射辅助程序返回', async () 
   const wrongPresent = fakeSpawn(jsonReply({ present: 'true' }));
   const credWrongPresent = createCredential({
     spawn: wrongPresent.spawn,
+    platform: 'win32',
     python: 'mock-python',
     helperPath: HELPER_PATH
   });
@@ -724,6 +727,7 @@ test('hasKey / readKey / configureKey 严格映射辅助程序返回', async () 
   const configured = fakeSpawn(jsonReply({ key: secret }));
   const credConfigured = createCredential({
     spawn: configured.spawn,
+    platform: 'win32',
     python: 'mock-python',
     helperPath: HELPER_PATH
   });
@@ -734,6 +738,7 @@ test('hasKey / readKey / configureKey 严格映射辅助程序返回', async () 
     const fake = fakeSpawn(jsonReply(result));
     const cred = createCredential({
       spawn: fake.spawn,
+      platform: 'win32',
       python: 'mock-python',
       helperPath: HELPER_PATH
     });
@@ -743,6 +748,7 @@ test('hasKey / readKey / configureKey 严格映射辅助程序返回', async () 
   const accepted = fakeSpawn(jsonReply({ configured: true }));
   const credAccepted = createCredential({
     spawn: accepted.spawn,
+    platform: 'win32',
     python: 'mock-python',
     helperPath: HELPER_PATH
   });
@@ -752,6 +758,7 @@ test('hasKey / readKey / configureKey 严格映射辅助程序返回', async () 
   const cancelled = fakeSpawn(jsonReply({ configured: false }));
   const credCancelled = createCredential({
     spawn: cancelled.spawn,
+    platform: 'win32',
     python: 'mock-python',
     helperPath: HELPER_PATH
   });
@@ -768,6 +775,7 @@ test('密钥不进入参数、环境、日志或请求体', async () => {
   );
   const cred = createCredential({
     spawn: fake.spawn,
+    platform: 'win32',
     python: 'mock-python',
     helperPath: HELPER_PATH
   });
@@ -819,6 +827,7 @@ test('异常响应、非零退出、超大输出与超时均安全降级', async
     const fake = fakeSpawn(reply);
     const cred = createCredential({
       spawn: fake.spawn,
+      platform: 'win32',
       python: 'mock-python',
       helperPath: HELPER_PATH
     });
@@ -830,6 +839,7 @@ test('异常响应、非零退出、超大输出与超时均安全降级', async
   const oversized = fakeSpawn({ stdout: 'x'.repeat(70 * 1024) });
   const credOversized = createCredential({
     spawn: oversized.spawn,
+    platform: 'win32',
     python: 'mock-python',
     helperPath: HELPER_PATH
   });
@@ -842,6 +852,7 @@ test('异常响应、非零退出、超大输出与超时均安全降级', async
       hangingChild = hanging.spawn(command, args, options);
       return hangingChild;
     },
+    platform: 'win32',
     python: 'mock-python',
     helperPath: HELPER_PATH,
     timeoutMs: 20,
@@ -849,19 +860,167 @@ test('异常响应、非零退出、超大输出与超时均安全降级', async
   });
   assert.equal(await credHanging.readKey(), '');
   assert.equal(hangingChild.killed, true);
-  assert.equal(await credHanging.configureKey(), false);
+  await assert.rejects(credHanging.configureKey(), (error) => {
+    assert.match(error.message, /Python 3\.11/);
+    assert.match(error.message, /Tk/);
+    assert.equal(error.message.includes('mock error'), false);
+    return true;
+  });
   assert.equal(await credHanging.hasKey(), false);
 
   const throwing = createCredential({
     spawn: () => {
       throw new Error('spawn failed ' + secret);
     },
+    platform: 'win32',
     python: 'mock-python',
     helperPath: HELPER_PATH
   });
   assert.equal(await throwing.readKey(), '');
   assert.equal(await throwing.hasKey(), false);
-  assert.equal(await throwing.configureKey(), false);
+  await assert.rejects(throwing.configureKey(), (error) => {
+    assert.match(error.message, /Python 3\.11/);
+    assert.match(error.message, /Tk/);
+    assert.equal(error.message.includes(secret), false);
+    assert.equal(error.message.includes('spawn failed'), false);
+    return true;
+  });
+});
+
+test('按平台路由：darwin 使用 Mac 后端，其他平台安全降级且不启动 Python', async () => {
+  const calls = [];
+  const macSpawn = (command, args) => {
+    calls.push({ command, args });
+    const child = new EventEmitter();
+    child.stdout = new PassThrough();
+    child.stderr = new PassThrough();
+    child.stdin = new PassThrough();
+    child.kill = () => true;
+    let reply = { code: 0 };
+    if (command === '/usr/bin/security' && args.includes('-w')) {
+      reply = { stdout: 'mock-mac-key\n' };
+    } else if (command === '/usr/bin/osascript') {
+      reply = { stdout: 'CANCEL\n' };
+    }
+    queueMicrotask(() => {
+      if (reply.stdout !== undefined) child.stdout.write(reply.stdout);
+      child.stdout.end();
+      child.stderr.end();
+      child.emit('close', reply.code ?? 0, null);
+    });
+    return child;
+  };
+  const macCred = createCredential({
+    platform: 'darwin',
+    python: 'mock-python',
+    spawn: macSpawn
+  });
+  assert.equal(await macCred.hasKey(), true);
+  assert.equal(await macCred.readKey(), 'mock-mac-key');
+  assert.equal(await macCred.configureKey(), false);
+  assert.deepEqual(
+    calls.map((call) => call.command),
+    ['/usr/bin/security', '/usr/bin/security', '/usr/bin/osascript']
+  );
+
+  let spawned = 0;
+  const other = createCredential({
+    platform: 'linux',
+    python: 'mock-python',
+    spawn: () => {
+      spawned += 1;
+      throw new Error('should not spawn');
+    }
+  });
+  assert.equal(await other.hasKey(), false);
+  assert.equal(await other.readKey(), '');
+  await assert.rejects(other.configureKey(), /当前系统不支持配置密钥/);
+  assert.equal(spawned, 0);
+});
+
+test('Windows 配置仅在明确取消时返回 false，异常均抛出无泄漏中文错误', async () => {
+  const secret = 'mock-configure-secret-never-leak-2468';
+  for (const configured of ['false', {}, 0, null]) {
+    const fake = fakeSpawn(jsonReply({ configured }));
+    const cred = createCredential({
+      spawn: fake.spawn,
+      platform: 'win32',
+      python: 'mock-python',
+      helperPath: HELPER_PATH
+    });
+    await assert.rejects(cred.configureKey(), (error) => {
+      assert.match(error.message, /返回异常/);
+      assert.match(error.message, /Python 3\.11/);
+      assert.match(error.message, /Tk/);
+      return true;
+    });
+  }
+
+  const helperCases = [
+    [{ code: 'CRED_WRITE_FAILED', message: secret }, /凭据管理器/, 'CRED_WRITE_FAILED'],
+    [{ code: 'INVALID_KEY', message: secret }, /格式无效/, 'INVALID_KEY'],
+    [{ code: 'UNKNOWN_DYNAMIC_CODE', message: secret }, /Python 3\.11/, 'UNKNOWN_DYNAMIC_CODE']
+  ];
+  for (const [helperError, pattern, code] of helperCases) {
+    const fake = fakeSpawn({
+      stdout: JSON.stringify({ ok: false, error: helperError }),
+      stderr: secret
+    });
+    const cred = createCredential({
+      spawn: fake.spawn,
+      platform: 'win32',
+      python: 'mock-python',
+      helperPath: HELPER_PATH
+    });
+    await assert.rejects(cred.configureKey(), (error) => {
+      assert.match(error.message, pattern);
+      assert.equal(error.message.includes(secret), false);
+      assert.equal(error.message.includes(code), false);
+      return true;
+    });
+  }
+
+  const badReplies = [
+    { stdout: 'not-json-' + secret },
+    { stdout: JSON.stringify({ ok: true, result: { configured: true } }), code: 1 },
+    { stdout: JSON.stringify({ ok: true, result: { configured: true } }), signal: 'SIGTERM' },
+    { emitError: true },
+    { stdout: 'x'.repeat(70 * 1024) }
+  ];
+  for (const reply of badReplies) {
+    const fake = fakeSpawn(reply);
+    const cred = createCredential({
+      spawn: fake.spawn,
+      platform: 'win32',
+      python: 'mock-python',
+      helperPath: HELPER_PATH
+    });
+    await assert.rejects(cred.configureKey(), (error) => {
+      assert.match(error.message, /Python 3\.11/);
+      assert.match(error.message, /Tk/);
+      assert.equal(error.message.includes(secret), false);
+      assert.equal(error.message.includes('mock error'), false);
+      return true;
+    });
+  }
+
+  const accepted = fakeSpawn(jsonReply({ configured: true }));
+  const acceptedCred = createCredential({
+    spawn: accepted.spawn,
+    platform: 'win32',
+    python: 'mock-python',
+    helperPath: HELPER_PATH
+  });
+  assert.equal(await acceptedCred.configureKey(), true);
+
+  const cancelled = fakeSpawn(jsonReply({ configured: false }));
+  const cancelledCred = createCredential({
+    spawn: cancelled.spawn,
+    platform: 'win32',
+    python: 'mock-python',
+    helperPath: HELPER_PATH
+  });
+  assert.equal(await cancelledCred.configureKey(), false);
 });
 
 test('credential.py 固定新旧目标、只读回退、只写新目标且掩码输入', () => {

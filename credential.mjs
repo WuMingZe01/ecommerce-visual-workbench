@@ -1,16 +1,21 @@
 /**
  * 视觉工作台 · Artificial Analysis API Key 本机凭据封装。
  *
- * 新插件凭据目标：DSHVisualWorkbench/ArtificialAnalysis（优先）。
- * 兼容只读复用旧目标：DSHWorkbench/ArtificialAnalysis。
- * 配置动作只写入新目标，取消或失败时不改动任何已有凭据。
+ * 分平台说明：
+ * - macOS：直接使用原生钥匙串后端（mac-keychain.mjs），不启动 Python 辅助程序。
+ * - Windows：使用 Python 辅助程序 credential.py；新目标为
+ *   DSHVisualWorkbench/ArtificialAnalysis，仅 Windows 读取时回退复用旧目标
+ *   DSHWorkbench/ArtificialAnalysis，配置只写入新目标。
+ * - 其他平台：不启动子进程，检测/读取保守返回 false / 空串，配置抛出固定中文错误。
  *
- * Python 辅助程序只通过 stdin/stdout 管道交换 JSON，密钥不进入命令行参数、
- * 不写文件、不打印日志；任何失败均安全降级为 false / 空字符串 / false。
+ * 凭据检测与读取异常时保守返回 false / 空串；配置仅在用户取消或留空时返回
+ * false，其余失败均抛出固定中文错误，不回显动态内容。Windows 辅助程序只通过
+ * stdin/stdout 管道交换 JSON，密钥不进入命令行参数、不写文件、不打印日志。
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createMacCredential } from './mac-keychain.mjs';
 
 export const CREDENTIAL_TARGET = 'DSHVisualWorkbench/ArtificialAnalysis';
 export const LEGACY_CREDENTIAL_TARGET = 'DSHWorkbench/ArtificialAnalysis';
@@ -19,6 +24,35 @@ const HELPER_FILENAME = 'credential.py';
 const QUERY_TIMEOUT_MS = 15_000;
 const CONFIGURE_TIMEOUT_MS = 300_000;
 const MAX_STDOUT_BYTES = 64 * 1024;
+const UNSUPPORTED_PLATFORM_ERROR = '当前系统不支持配置密钥，仅支持 Windows 与 macOS。';
+const CONFIGURE_PROCESS_ERROR =
+  '无法启动密钥录入程序，请检查 Python 3.11 与 Tk 是否可用后重试。';
+const CONFIGURE_TIMEOUT_ERROR =
+  '密钥录入程序响应超时，请检查 Python 3.11 与 Tk 是否可用后重试。';
+const CONFIGURE_RESPONSE_ERROR =
+  '密钥录入程序返回异常，请检查 Python 3.11 与 Tk 是否可用后重试。';
+const CONFIGURE_DEFAULT_ERROR =
+  '密钥录入失败，请检查 Python 3.11 与 Tk 是否可用后重试。';
+// 仅白名单映射助手错误码，未知错误码统一降级为固定提示，避免回显动态内容。
+const HELPER_ERROR_MESSAGES = new Map([
+  ['INVALID_KEY', '密钥格式无效，请输入仅含可打印字符的密钥。'],
+  [
+    'SECURE_INPUT_UNAVAILABLE',
+    '无法打开密钥输入窗口，请检查 Python 3.11 与 Tk 是否可用后重试。'
+  ],
+  [
+    'SECURE_INPUT_FAILED',
+    '无法打开密钥输入窗口，请检查 Python 3.11 与 Tk 是否可用后重试。'
+  ],
+  ['CRED_WRITE_FAILED', '无法保存密钥，请检查 Windows 凭据管理器是否可用后重试。'],
+  ['CRED_READ_FAILED', '无法读取本机凭据，请检查 Windows 凭据管理器是否可用后重试。'],
+  ['CREDENTIAL_TOO_LARGE', '本机凭据内容异常，请重新配置密钥。'],
+  ['CREDENTIAL_INVALID', '本机凭据格式异常，请重新配置密钥。'],
+  ['UNSUPPORTED_PLATFORM', UNSUPPORTED_PLATFORM_ERROR],
+  ['INVALID_REQUEST', CONFIGURE_RESPONSE_ERROR],
+  ['INVALID_ACTION', CONFIGURE_RESPONSE_ERROR],
+  ['INTERNAL', CONFIGURE_DEFAULT_ERROR]
+]);
 const ALLOWED_ENV_KEYS = new Set([
   'PATH',
   'SYSTEMROOT',
@@ -60,6 +94,25 @@ function minimalEnv() {
 
 export function createCredential(options = {}) {
   const opts = options && typeof options === 'object' ? options : {};
+  const platform = opts.platform ?? process.platform;
+  if (platform === 'darwin') {
+    // macOS 直接使用原生钥匙串后端，不解析或启动 Python 辅助程序。
+    return createMacCredential({
+      spawn: typeof opts.spawn === 'function' ? opts.spawn : undefined,
+      timeoutMs: opts.timeoutMs,
+      configureTimeoutMs: opts.configureTimeoutMs
+    });
+  }
+  if (platform !== 'win32') {
+    // 其他平台不启动任何子进程，检测与读取安全降级，配置给出固定提示。
+    return {
+      hasKey: async () => false,
+      readKey: async () => '',
+      configureKey: async () => {
+        throw new Error(UNSUPPORTED_PLATFORM_ERROR);
+      }
+    };
+  }
   const python = resolvePython(opts);
   const helperPath =
     typeof opts.helperPath === 'string' && opts.helperPath.trim()
@@ -104,7 +157,7 @@ export function createCredential(options = {}) {
           env: minimalEnv()
         });
       } catch {
-        finish(null);
+        finish({ status: 'process' });
         return;
       }
 
@@ -116,13 +169,13 @@ export function createCredential(options = {}) {
         !child.stdin
       ) {
         stop();
-        finish(null);
+        finish({ status: 'process' });
         return;
       }
 
       child.on('error', () => {
         stop();
-        finish(null);
+        finish({ status: 'process' });
       });
 
       child.stdout.on('data', (chunk) => {
@@ -131,7 +184,7 @@ export function createCredential(options = {}) {
         stdoutBytes += buffer.length;
         if (stdoutBytes > MAX_STDOUT_BYTES) {
           stop();
-          finish(null);
+          finish({ status: 'invalid' });
           return;
         }
         stdoutChunks.push(buffer);
@@ -145,32 +198,40 @@ export function createCredential(options = {}) {
       child.on('close', (code, signal) => {
         if (settled) return;
         if (code !== 0 || signal) {
-          finish(null);
+          finish({ status: 'process' });
           return;
         }
         let parsed;
         try {
           parsed = JSON.parse(Buffer.concat(stdoutChunks).toString('utf8'));
         } catch {
-          finish(null);
+          finish({ status: 'invalid' });
           return;
         }
-        if (
-          !parsed ||
-          typeof parsed !== 'object' ||
-          parsed.ok !== true ||
-          !parsed.result ||
-          typeof parsed.result !== 'object'
-        ) {
-          finish(null);
+        if (!parsed || typeof parsed !== 'object') {
+          finish({ status: 'invalid' });
           return;
         }
-        finish(parsed);
+        if (parsed.ok === true) {
+          if (!parsed.result || typeof parsed.result !== 'object') {
+            finish({ status: 'invalid' });
+            return;
+          }
+          finish({ status: 'ok', response: parsed });
+          return;
+        }
+        if (parsed.ok === false) {
+          const errorCode =
+            parsed.error && typeof parsed.error === 'object' ? parsed.error.code : undefined;
+          finish({ status: 'helper', code: typeof errorCode === 'string' ? errorCode : '' });
+          return;
+        }
+        finish({ status: 'invalid' });
       });
 
       timer = setTimeout(() => {
         stop();
-        finish(null);
+        finish({ status: 'timeout' });
       }, timeoutMs);
 
       try {
@@ -178,25 +239,38 @@ export function createCredential(options = {}) {
         child.stdin.end(JSON.stringify({ action }) + '\n');
       } catch {
         stop();
-        finish(null);
+        finish({ status: 'process' });
       }
     });
   }
 
   async function hasKey() {
-    const response = await runHelper('has', queryTimeout);
-    return Boolean(response && response.result.present === true);
+    const outcome = await runHelper('has', queryTimeout);
+    return Boolean(
+      outcome.status === 'ok' && outcome.response.result.present === true
+    );
   }
 
   async function readKey() {
-    const response = await runHelper('read', queryTimeout);
-    if (!response || typeof response.result.key !== 'string') return '';
-    return response.result.key;
+    const outcome = await runHelper('read', queryTimeout);
+    if (outcome.status !== 'ok' || typeof outcome.response.result.key !== 'string') return '';
+    return outcome.response.result.key;
   }
 
   async function configureKey() {
-    const response = await runHelper('configure', configureTimeout);
-    return Boolean(response && response.result.configured === true);
+    const outcome = await runHelper('configure', configureTimeout);
+    if (outcome.status === 'ok') {
+      const configured = outcome.response.result.configured;
+      if (configured === true) return true;
+      if (configured === false) return false;
+      throw new Error(CONFIGURE_RESPONSE_ERROR);
+    }
+    if (outcome.status === 'helper') {
+      throw new Error(HELPER_ERROR_MESSAGES.get(outcome.code) || CONFIGURE_DEFAULT_ERROR);
+    }
+    if (outcome.status === 'timeout') throw new Error(CONFIGURE_TIMEOUT_ERROR);
+    if (outcome.status === 'process') throw new Error(CONFIGURE_PROCESS_ERROR);
+    throw new Error(CONFIGURE_RESPONSE_ERROR);
   }
 
   return { hasKey, readKey, configureKey };

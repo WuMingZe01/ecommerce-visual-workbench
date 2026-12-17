@@ -84,7 +84,7 @@ export default function TaskPanel({
               <dd>
                 <StatusBadge ok={state.configured} okText="已配置" badText="未配置" warn />
                 <span className="vwb-kv-note">
-                  {state.configured ? '仅保存在本机 Windows 凭据管理器' : '配置后可刷新获取最新榜单'}
+                  {state.configured ? '仅保存在本机系统凭据库' : '配置后可刷新获取最新榜单'}
                 </span>
               </dd>
             </div>
@@ -130,7 +130,7 @@ export default function TaskPanel({
               className="vwb-btn"
               onClick={onConfigure}
               disabled={Boolean(busy)}
-              title="在 Windows 原生掩码输入框中录入 AA API Key"
+              title="使用系统安全输入框录入 AA API Key"
             >
               {busy === 'configure' ? '等待录入…' : state.configured ? '更新密钥' : '配置密钥'}
             </button>
@@ -144,7 +144,7 @@ export default function TaskPanel({
             </button>
           </div>
           <p className="vwb-task-tip">
-            密钥通过 Windows 原生掩码输入框录入，不经过本页面、不写入文件或日志；取消或留空不会覆盖已有密钥。
+            密钥通过系统安全输入框录入，保存在本机系统凭据库（Windows 凭据管理器 / macOS 钥匙串），不经过本页面、不写入文件或日志。取消或留空不会覆盖已有密钥。
             定时任务在 DSH 运行期间自动执行，与「刷新」共用同一刷新动作。
           </p>
         </div>
