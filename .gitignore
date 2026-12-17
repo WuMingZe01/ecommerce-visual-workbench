@@ -1,0 +1,31 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+vendor/
+.venv/
+venv/
+
+# Build output
+dist/
+build/
+out/
+target/
+coverage/
+*.tsbuildinfo
+
+# Local editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.history/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
