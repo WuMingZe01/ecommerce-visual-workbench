@@ -205,6 +205,8 @@
 }
 
 .vwb .vwb-head {
+  position: relative;
+  z-index: 10;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2183,6 +2185,201 @@
 }
 
 /* ── 响应式 ── */
+/* ── 插件更新控件（dshmarket 公共更新 API） ── */
+.vwb .vwb-update-control {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+}
+
+.vwb .vwb-btn.vwb-update-trigger {
+  border-style: dashed;
+  color: var(--muted, var(--vwb-muted));
+}
+
+.vwb .vwb-btn.vwb-update-trigger:hover:not(:disabled),
+.vwb .vwb-btn.vwb-update-trigger[aria-expanded="true"] {
+  border-style: solid;
+  border-color: var(--vwb-line-strong);
+  background: var(--hover, var(--vwb-hover));
+  color: var(--fg, var(--vwb-fg));
+}
+
+.vwb .vwb-btn.is-update {
+  border-color: color-mix(in srgb, var(--good, var(--vwb-good)) 55%, var(--line, var(--vwb-line)));
+  background: var(--vwb-good-bg);
+  color: var(--good, var(--vwb-good));
+  font-weight: 600;
+}
+
+.vwb .vwb-btn.is-update:hover:not(:disabled) {
+  border-color: var(--good, var(--vwb-good));
+  filter: none;
+}
+
+.vwb .vwb-update-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 24px));
+  padding: 10px 12px;
+  border: 1px solid var(--vwb-line-strong);
+  border-radius: 9px;
+  background: var(--panel, var(--vwb-panel));
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  color: var(--fg, var(--vwb-fg));
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.vwb .vwb-update-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.vwb .vwb-update-head strong {
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.vwb .vwb-update-pkg {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted, var(--vwb-muted));
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vwb .vwb-update-block {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.vwb .vwb-update-versions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.vwb .vwb-update-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px solid var(--line, var(--vwb-line));
+  border-radius: 999px;
+  background: var(--soft, var(--vwb-soft));
+  color: var(--muted, var(--vwb-muted));
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.vwb .vwb-update-chip strong {
+  color: var(--fg, var(--vwb-fg));
+  font-variant-numeric: tabular-nums;
+}
+
+.vwb .vwb-update-chip.is-target {
+  border-color: color-mix(in srgb, var(--vwb-brand) 45%, var(--line, var(--vwb-line)));
+  background: var(--vwb-brand-soft);
+}
+
+.vwb .vwb-update-chip.is-target strong {
+  color: var(--vwb-brand);
+}
+
+.vwb .vwb-update-arrow {
+  color: var(--muted, var(--vwb-muted));
+  font-size: 11px;
+}
+
+.vwb .vwb-update-line,
+.vwb .vwb-update-msg {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.vwb .vwb-update-msg.is-good,
+.vwb .vwb-update-line.is-good {
+  color: var(--good, var(--vwb-good));
+}
+
+.vwb .vwb-update-msg.is-info,
+.vwb .vwb-update-line.is-info {
+  color: var(--vwb-brand);
+}
+
+.vwb .vwb-update-msg.is-warn,
+.vwb .vwb-update-line.is-warn {
+  color: var(--vwb-warn);
+}
+
+.vwb .vwb-update-msg.is-bad,
+.vwb .vwb-update-line.is-bad {
+  color: var(--bad, var(--vwb-bad));
+}
+
+.vwb .vwb-update-note {
+  color: var(--muted, var(--vwb-muted));
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.vwb .vwb-update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.vwb .vwb-update-links {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--line, var(--vwb-line));
+}
+
+.vwb .vwb-update-link {
+  color: var(--vwb-brand);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.vwb .vwb-update-link:hover {
+  color: var(--fg, var(--vwb-fg));
+}
+
+.vwb .vwb-update-bar {
+  overflow: hidden;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line, var(--vwb-line));
+}
+
+.vwb .vwb-update-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--vwb-brand);
+  transition: width 180ms ease;
+}
+
 @media (max-width: 1080px) {
   .vwb .vwb-shell {
     padding: 8px 14px 10px;
@@ -2203,6 +2400,13 @@
 
   .vwb .vwb-head-actions {
     padding-bottom: 4px;
+  }
+
+  .vwb .vwb-update-panel {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
   }
 
   .vwb .vwb-search-wrap {

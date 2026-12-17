@@ -36,6 +36,7 @@ import {
 import BoardTable, { ComparePanel } from './BoardTable.jsx'
 import ChartsSection from './Charts.jsx'
 import TaskPanel from './TaskPanel.jsx'
+import PluginUpdate from './PluginUpdate.jsx'
 
 /** 宿主桥接：POST 相对路径 api/visual-workbench.call，成功返回 value，失败抛出中文错误。 */
 async function callHost(action, payload = {}) {
@@ -669,6 +670,7 @@ export default function VisualWorkbench() {
                 正在刷新…
               </span>
             ) : null}
+            <PluginUpdate />
             <button
               type="button"
               className="vwb-btn"

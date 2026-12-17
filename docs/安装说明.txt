@@ -1,33 +1,42 @@
-电商视觉工作台（dsh-visual-workbench 1.0.2）安装说明
+电商视觉工作台（dsh-visual-workbench 1.1.0）安装说明
 
-一、安装插件（DSH NEXT 2.0.28 桌面版）
-1. 将分享的 ZIP 解压到长期保留的本地目录。压缩包内的 dsh-visual-workbench-1.0.2.tgz 无须再解压，也可以单独收取 .tgz 文件。
-2. 复制 .tgz 文件的完整绝对路径，例如
-   C:\DSHPlugins\dsh-visual-workbench-1.0.2.tgz
-   （去掉首尾双引号，目录可自行选择，请长期保留该文件。）
-3. 打开 DSH NEXT 桌面版，在左侧“插件”页直接点击“添加插件”。
-4. 在弹出的输入框中粘贴 .tgz 的完整绝对路径，点击“安装”。如需从菜单选择，可点击“添加插件”右侧的下拉箭头，再选择“安装第三方插件”。
-5. 核对来源，按界面提示确认启用并重载。
-6. 若启用后左侧没有出现入口，请先保存当前工作，再重新打开或重载 DSH。
+一、项目说明
+提供文生图、图片编辑、文生视频、图生视频四个模型榜单。支持排名变化、价格与趋势查询、每日定时采集和本地历史。
+当前先开源插件代码。独立采集仍需本机 Python 和各自的 Artificial Analysis（AA）API Key。保持每日 09:00 定时与本地历史，不发布 AA 数据。
 
-安装不需要 GitHub 仓库权限，也不用向任何人提供自己的密钥或本地数据。
+二、安装
+首选社区插件市场 dsh-market。收录后可在市场搜索“视觉工作台”或 ecommerce-visual-workbench 安装。
+若市场内暂未搜到，可直接用以下 GitHub Release 地址安装，不需要本地包：
+1. 打开 DSH NEXT 桌面版，在左侧“插件”→“添加插件”。
+2. 粘贴地址：
+   https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/latest/download/dsh-visual-workbench.tgz
+3. 核对来源后，按界面提示安装并立即启用。按提示重载或重启 DSH。
+4. 从旧版 .tgz 切换需要迁移一次。请保留本地数据目录，不要清除，以免丢失历史。
+5. 若添加时提示已安装，先留存 %LOCALAPPDATA%/DSHVisualWorkbench。再在插件管理器中仅卸载旧插件，然后通过上面的链接安装。
 
-二、运行环境
-本版本需要本机安装 Python 3.11，并确保 python 命令在 PATH 中。
-安装完成后请重启 DSH，再进行密钥配置。
+三、运行环境与权限
+- 本版本面向 DSH NEXT 2.0.28 桌面版（Windows）。
+- 独立采集需要本机安装 Python 3.11。需确保 python 命令在 PATH 中。
+- 重启 DSH 后，在左侧打开“视觉工作台”，点击“配置密钥”。在 Windows 原生掩码输入框中录入自己的 AA API Key。已配置时按钮显示“更新密钥”。申请说明：
+  https://artificialanalysis.ai/data-api/docs
+- 定时采集会使用 API Key 向 AA 官方接口认证。密钥保存在本机 Windows 凭据管理器，不经过页面。密钥不会共享给其他用户，也不会上传到仓库。
+- 数据目录为 %LOCALAPPDATA%/DSHVisualWorkbench（可用 VWB_DATA_DIR 覆盖）。本地历史仅保存在本机，不会上传到仓库或提供给他人。
+- 插件不需要 GitHub 授权。除本机 Python 和访问相关数据源、检查更新所需的网络外，无需其他权限。
 
-三、配置 AA API Key
-1. 重启 DSH 后，在左侧打开“视觉工作台”。
-2. 点击“配置密钥”，在 Windows 原生输入窗口中录入自己的 Artificial Analysis（AA）API Key。已配置过时按钮显示“更新密钥”。首次配置成功后，页面会立即刷新。
-3. 每位同事使用自己的 AA API Key，申请与说明见：
-   https://artificialanalysis.ai/data-api/docs
-4. 密钥仅保存在本机 Windows 凭据管理器中，不经过页面，也不需交给他人。
+四、定时任务与本地历史
+- 首次安装（首次启动）默认启用定时任务并立即刷新一次。此后每日北京时间 09:00 执行。
+- 因关机、休眠或未运行错过时段时，会在下次启动或唤醒后补跑最近一次未执行的时段。
+- 支持启用/禁用。从禁用切换为启用时会立即刷新一次。
+- 历史记录与每日快照从安装当天开始积累。不发布、不上传。
 
-四、刷新与价格口径
-- 首次安装（首次启动）默认启用定时任务并立即刷新一次。此后每日北京时间 09:00 自动执行。
-- 若因关机、休眠或未运行错过时段，会在下次启动或唤醒后补跑最近一次未执行的时段。
-- “官方参考价格”仅采用官方来源报价，按人民币显示为每张（图片榜）或每秒（视频榜）。第三方报价可在模型详情中查看。缺少可用价格时显示“—”。
+五、更新
+1. 市场收录且来源可匹配并有更高版本后，可在市场中进入“已安装”并执行“更新”。
+2. 插件内“检查更新”通过 dshmarket Update API v1 查询版本。升级需用户手动确认。
+3. 无法检查更新时，请查看 GitHub Releases 页面手动下载同名 dsh-visual-workbench.tgz：
+   https://github.com/WuMingZe01/ecommerce-visual-workbench/releases
+4. 更新不会自动安装。
 
-五、命令行安装（备选，仅已安装 dsh CLI 时）
-dsh plugin --profile desktop add "C:\DSHPlugins\dsh-visual-workbench-1.0.2.tgz"
-（请把引号内的路径替换为本机 .tgz 的完整绝对路径。）
+六、许可与数据来源
+本项目自有代码以 MIT 许可发布，Copyright (c) 2026 WuMingZe01。完整条款见仓库 LICENSE。
+MIT 许可仅适用于本项目自有代码。第三方品牌、商标、模型名称及 Artificial Analysis 数据等分别归各自权利人所有，适用各自的权利和使用条件。这些内容不随本项目授权再分发。
+榜单数据来自 Artificial Analysis 公开接口与页面。价格补充来源及计算口径详见 README.md 的“数据来源与口径”。
