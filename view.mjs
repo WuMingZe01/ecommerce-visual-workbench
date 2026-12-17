@@ -30,17 +30,17 @@ export const BOARD_META = {
   },
   text_to_video: {
     key: 'text_to_video',
-    label: '文生视频（有声）',
+    label: '文生视频',
     unit: '秒',
     source: 'Artificial Analysis',
-    hint: 'AA 有声版：根据文字描述生成带声音的视频，按 Elo 排名。'
+    hint: '根据文字描述生成视频，按 Elo 排名。'
   },
   image_to_video: {
     key: 'image_to_video',
-    label: '图生视频（有声）',
+    label: '图生视频',
     unit: '秒',
     source: 'Artificial Analysis',
-    hint: 'AA 有声版：以图片为参考生成带声音的视频，按 Elo 排名。'
+    hint: '以图片为参考生成视频，按 Elo 排名。'
   }
 }
 

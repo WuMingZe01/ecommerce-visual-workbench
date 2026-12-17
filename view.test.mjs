@@ -180,7 +180,17 @@ const sampleRows = normalizeRows(sampleRaw)
 
 test('榜单 key、页签与单位符合统一契约', () => {
   assert.deepEqual(BOARD_KEYS, ['text_to_image', 'image_edit', 'text_to_video', 'image_to_video'])
-  assert.deepEqual(BOARD_KEYS.map((key) => BOARD_META[key].label), ['文生图', '图片编辑', '文生视频（有声）', '图生视频（有声）'])
+  assert.deepEqual(BOARD_KEYS.map((key) => BOARD_META[key].label), ['文生图', '图片编辑', '文生视频', '图生视频'])
+  assert.deepEqual(BOARD_KEYS.map((key) => BOARD_META[key].hint), [
+    '根据文字描述生成图像，按人类盲测偏好 Elo 排名。',
+    '按文字指令修改已有图片，按人类盲测偏好 Elo 排名。',
+    '根据文字描述生成视频，按 Elo 排名。',
+    '以图片为参考生成视频，按 Elo 排名。'
+  ])
+  for (const key of BOARD_KEYS) {
+    assert.ok(!BOARD_META[key].label.includes('（有声）'))
+    assert.ok(!BOARD_META[key].hint.includes('（有声）'))
+  }
   assert.deepEqual(BOARD_KEYS.map((key) => BOARD_META[key].unit), ['张', '张', '秒', '秒'])
   assert.deepEqual(TOP_TABS.map((tab) => tab.label), ['模型分析', '定时任务'])
   assert.equal(TOP_TABS.length, 2)
@@ -1002,8 +1012,8 @@ test('界面文案与结构：两个顶栏、四榜单、图表、详情、定�
     '定时任务',
     '文生图',
     '图片编辑',
-    '文生视频（有声）',
-    '图生视频（有声）',
+    '文生视频',
+    '图生视频',
     '筛选后 Top20 评分排名',
     '费用 × Elo 象限散点',
     '历史趋势',

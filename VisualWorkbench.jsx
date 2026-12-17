@@ -123,6 +123,12 @@ function scrollToRow(modelId) {
   }
 }
 
+/** 榜单页签展示名：去掉视频榜的“（有声）”后缀，榜单 key 与数据口径保持不变。 */
+function boardTabLabel(key) {
+  const label = (BOARD_META[key] && BOARD_META[key].label) || key
+  return String(label).replace(/\s*[（(]\s*有声\s*[）)]\s*$/u, '')
+}
+
 function historyHeadKey(state) {
   const head = state && state.task && Array.isArray(state.task.history) ? state.task.history[0] : null
   if (!head) return ''
@@ -478,6 +484,15 @@ export default function VisualWorkbench() {
   // 当前视图派生数据（全部为纯函数，按引用缓存）
   const activeView = views[activeKey]
   const activeRows = activeView.data.rows
+  // 整榜 Elo 上界：取当前榜期全部模型，不随筛选、排序或翻页变化。
+  const fullBoardEloMax = React.useMemo(() => {
+    let max = 0
+    for (const row of activeRows) {
+      const value = Number(row && row.elo)
+      if (Number.isFinite(value) && value > max) max = value
+    }
+    return max
+  }, [activeRows])
   const creatorList = React.useMemo(() => creatorOptions(activeRows), [activeRows])
   const filtered = React.useMemo(
     () =>
@@ -706,7 +721,7 @@ export default function VisualWorkbench() {
                     className={`vwb-board-tab${activeKey === key ? ' is-active' : ''}`}
                     onClick={() => setActiveKey(key)}
                   >
-                    <span>{BOARD_META[key].label}</span>
+                    <span>{boardTabLabel(key)}</span>
                     {days ? <span className="vwb-board-tab-count">{days} 天</span> : null}
                   </button>
                 )
@@ -897,6 +912,7 @@ export default function VisualWorkbench() {
                     onToggleDetail={(id) =>
                       patchView(activeKey, { detailId: activeView.detailId === id ? '' : id })
                     }
+                    eloMax={fullBoardEloMax}
                   />
                 ) : (
                   <div className="vwb-table-wrap">
@@ -952,6 +968,7 @@ export default function VisualWorkbench() {
                   onRemove={handleRemoveCompare}
                   onClear={handleClearCompare}
                   onOpenDetail={(row) => handleSelectRow(row.id)}
+                  eloMax={fullBoardEloMax}
                 />
 
                 <ChartsSection

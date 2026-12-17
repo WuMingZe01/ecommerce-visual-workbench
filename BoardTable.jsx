@@ -16,11 +16,29 @@ import {
   rowUsdText
 } from './view.mjs'
 import { DeltaText, PriceTags, RegionBadge, SafeLink } from './Ui.jsx'
+import BrandLogo from './BrandLogo.jsx'
+import { brandColorOf } from './brands/brands.mjs'
 
 const COLUMN_COUNT = 11
 
 function domSafeId(value) {
   return String(value || '').replace(/[^a-zA-Z0-9_-]/g, '_')
+}
+
+/** Elo 细条宽度：相对整榜最高 Elo 的真实百分比（0–100）。 */
+export function eloMeterPercent(elo, maxElo) {
+  const value = Number(elo)
+  const max = Number(maxElo)
+  if (!Number.isFinite(value) || !Number.isFinite(max) || value <= 0 || max <= 0) return 0
+  return Math.max(0, Math.min(100, (value / max) * 100))
+}
+
+function eloMeterWidth(row, eloMax) {
+  return `${eloMeterPercent(row && row.elo, eloMax).toFixed(2)}%`
+}
+
+function rowBrandColor(row) {
+  return brandColorOf(row && row.creator, row && row.name)
 }
 
 function SortHeader({ column, label, sortKey, sortDir, onSort, extraClass = '' }) {
@@ -154,8 +172,17 @@ export default function BoardTable({
   compareIds,
   onToggleCompare,
   detailId,
-  onToggleDetail
+  onToggleDetail,
+  eloMax = 0
 }) {
+  let fullBoardMax = Number(eloMax)
+  if (!Number.isFinite(fullBoardMax) || fullBoardMax <= 0) {
+    fullBoardMax = 0
+    for (const item of rows) {
+      const value = Number(item && item.elo)
+      if (Number.isFinite(value) && value > fullBoardMax) fullBoardMax = value
+    }
+  }
   return (
     <div className="vwb-table-wrap">
       <table className="vwb-table vwb-board-table">
@@ -209,6 +236,7 @@ export default function BoardTable({
                 <tr
                   className={`${checked ? 'is-selected' : ''}${expanded ? ' is-expanded' : ''}`.trim()}
                   data-model-id={row.id}
+                  style={{ '--vwb-brand-color': rowBrandColor(row) }}
                 >
                   <td className="vwb-td vwb-td-check">
                     <input
@@ -235,6 +263,7 @@ export default function BoardTable({
                   </td>
                   <td className="vwb-td vwb-td-model">
                     <div className="vwb-model-cell">
+                      <BrandLogo creator={row.creator} model={row.name} />
                       <strong className="vwb-model-name" title={row.name}>
                         {row.name}
                       </strong>
@@ -246,14 +275,20 @@ export default function BoardTable({
                     </div>
                   </td>
                   <td className="vwb-td vwb-td-creator" title={row.creator || '厂商未知'}>
+                    <span className="vwb-vendor-dot" aria-hidden="true" />
                     {row.creator || <span className="vwb-muted">—</span>}
                   </td>
                   <td className="vwb-td vwb-td-region">
                     <RegionBadge region={row.region} />
                   </td>
                   <td className="vwb-td vwb-td-elo">
-                    <strong>{formatElo(row.elo)}</strong>
-                    {row.ci !== null ? <span className="vwb-ci"> ± {formatElo(row.ci)}</span> : null}
+                    <span className="vwb-elo-value">
+                      <strong>{formatElo(row.elo)}</strong>
+                      {row.ci !== null ? <span className="vwb-ci"> ± {formatElo(row.ci)}</span> : null}
+                    </span>
+                    <span className="vwb-elo-meter" aria-hidden="true">
+                      <i style={{ width: eloMeterWidth(row, fullBoardMax) }} />
+                    </span>
                   </td>
                   <td className="vwb-td vwb-td-price" title={priceTitle || '暂无人民币价格'}>
                     {priceText === '—' ? (
@@ -307,8 +342,16 @@ export default function BoardTable({
 /**
  * 同榜对比面板：勾选 1 款给出提示，2–4 款展示并列指标卡片；可逐个移除或清空。
  */
-export function ComparePanel({ boardKey, compareIds, compareRows, hint, onRemove, onClear, onOpenDetail }) {
+export function ComparePanel({ boardKey, compareIds, compareRows, hint, onRemove, onClear, onOpenDetail, eloMax = 0 }) {
   if (!compareIds.length) return null
+  let fullBoardMax = Number(eloMax)
+  if (!Number.isFinite(fullBoardMax) || fullBoardMax <= 0) {
+    fullBoardMax = 0
+    for (const item of compareRows) {
+      const value = Number(item && item.elo)
+      if (Number.isFinite(value) && value > fullBoardMax) fullBoardMax = value
+    }
+  }
   return (
     <section className="vwb-compare" aria-label="同榜对比" data-testid="vwb-compare">
       <div className="vwb-compare-head">
@@ -327,11 +370,20 @@ export function ComparePanel({ boardKey, compareIds, compareRows, hint, onRemove
       {compareRows.length >= 2 ? (
         <div className="vwb-compare-grid">
           {compareRows.map((row) => (
-            <article className="vwb-compare-card" key={row.id} data-testid="vwb-compare-card">
+            <article
+              className="vwb-compare-card"
+              key={row.id}
+              data-testid="vwb-compare-card"
+              style={{ '--vwb-brand-color': rowBrandColor(row) }}
+            >
               <header className="vwb-compare-card-head">
                 <div className="vwb-compare-title">
+                  <BrandLogo creator={row.creator} model={row.name} />
                   <strong title={row.name}>{row.name}</strong>
-                  <span className="vwb-muted">{row.creator || '厂商未知'}</span>
+                  <span className="vwb-muted">
+                    <span className="vwb-vendor-dot" aria-hidden="true" />
+                    {row.creator || '厂商未知'}
+                  </span>
                 </div>
                 <button
                   type="button"
@@ -359,7 +411,12 @@ export function ComparePanel({ boardKey, compareIds, compareRows, hint, onRemove
                 <div>
                   <dt>Elo</dt>
                   <dd>
-                    <strong>{formatElo(row.elo)}</strong>
+                    <span className="vwb-elo-value">
+                      <strong>{formatElo(row.elo)}</strong>
+                    </span>
+                    <span className="vwb-elo-meter" aria-hidden="true">
+                      <i style={{ width: eloMeterWidth(row, fullBoardMax) }} />
+                    </span>
                   </dd>
                 </div>
                 <div>
