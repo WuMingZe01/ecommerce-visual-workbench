@@ -98,7 +98,7 @@ export const SORT_LABELS = {
   creator: '厂商',
   region: '地区',
   elo: 'Elo',
-  price: '价格',
+  price: '官方参考价格',
   releaseDate: '发布日期'
 }
 
@@ -490,6 +490,43 @@ export function rowUsdText(row, boardKey = '') {
   return formatUsdPrice(row.price, boardKey)
 }
 
+/** 官方参考价格数值口径：仅 official === true 且人民币金额有效（含 0）时返回数值，否则 null。 */
+export function officialPriceValue(row) {
+  const price = row && row.price
+  if (!price || price.official !== true) return null
+  return finiteNumber(price.cny)
+}
+
+/** 官方参考价格文本：仅官方价且人民币金额有效（含 0）时展示，其它返回 —。 */
+export function officialPriceText(row, boardKey = '') {
+  if (officialPriceValue(row) === null) return '—'
+  return formatPrice(row.price, boardKey)
+}
+
+/** 官方参考价格列悬浮提示：官方价保留原币/渠道/条件，渠道价提示到详情查看，缺失标注暂无。 */
+export function officialPriceTitle(row, boardKey = '') {
+  const price = row && row.price
+  if (!price) return '暂无官方参考价格'
+  if (officialPriceValue(row) !== null) {
+    const usd = finiteNumber(price.usd)
+    const provider = cleanText(price.provider, 120)
+    const spec = cleanText(price.spec, 240)
+    return [
+      `官方参考价格 ${formatPrice(price, boardKey)}`,
+      usd !== null ? `原币 ${formatUsd(usd)}` : '',
+      provider ? `渠道 ${provider}（官方价）` : '',
+      spec
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  }
+  const hasChannel =
+    price.official !== true &&
+    (finiteNumber(price.cny) !== null || finiteNumber(price.usd) !== null)
+  if (hasChannel) return '第三方渠道报价，展开详情查看价格'
+  return '暂无官方参考价格'
+}
+
 export function formatReleaseDate(value) {
   return normalizeDateValue(value) || '—'
 }
@@ -698,10 +735,7 @@ function sortValue(row, key) {
   }
   if (key === 'change') return finiteNumber(row.change)
   if (key === 'elo') return finiteNumber(row.elo)
-  if (key === 'price') {
-    if (!row.price) return null
-    return finiteNumber(row.price.cny)
-  }
+  if (key === 'price') return officialPriceValue(row)
   if (key === 'releaseDate') return row.releaseDate || null
   if (key === 'name') return cleanText(row.name, 240).toLowerCase() || null
   if (key === 'creator') return cleanText(row.creator, 160).toLowerCase() || null

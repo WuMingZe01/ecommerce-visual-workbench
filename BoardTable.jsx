@@ -11,6 +11,8 @@ import {
   formatStamp,
   formatUsd,
   formatUsdPrice,
+  officialPriceText,
+  officialPriceTitle,
   priceTags,
   rowPriceText,
   rowUsdText
@@ -44,13 +46,15 @@ function rowBrandColor(row) {
 function SortHeader({ column, label, sortKey, sortDir, onSort, extraClass = '' }) {
   const active = sortKey === column
   const ariaSort = active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'
+  const sortTitle = `按${SORT_LABELS[column] || label}排序`
   return (
     <th scope="col" aria-sort={ariaSort} className={`vwb-th ${extraClass}`.trim()}>
       <button
         type="button"
         className={`vwb-sort-btn${active ? ' is-active' : ''}`}
         onClick={() => onSort(column)}
-        title={`按${SORT_LABELS[column] || label}排序`}
+        aria-label={sortTitle}
+        title={sortTitle}
       >
         <span>{label}</span>
         <span className="vwb-sort-mark" aria-hidden="true">
@@ -203,7 +207,7 @@ export default function BoardTable({
             <SortHeader column="creator" label="厂商" sortKey={sortKey} sortDir={sortDir} onSort={onSort} extraClass="vwb-col-creator" />
             <SortHeader column="region" label="地区" sortKey={sortKey} sortDir={sortDir} onSort={onSort} extraClass="vwb-col-region" />
             <SortHeader column="elo" label="Elo" sortKey={sortKey} sortDir={sortDir} onSort={onSort} extraClass="vwb-col-elo" />
-            <SortHeader column="price" label="人民币价格" sortKey={sortKey} sortDir={sortDir} onSort={onSort} extraClass="vwb-col-price" />
+            <SortHeader column="price" label="官方参考价格" sortKey={sortKey} sortDir={sortDir} onSort={onSort} extraClass="vwb-col-price" />
             <SortHeader column="releaseDate" label="发布日期" sortKey={sortKey} sortDir={sortDir} onSort={onSort} extraClass="vwb-col-date" />
             <th scope="col" className="vwb-th vwb-col-official">
               官网
@@ -219,18 +223,8 @@ export default function BoardTable({
             const compareFull = !checked && compareIds.length >= COMPARE_MAX
             const expanded = detailId === row.id
             const detailDomId = `vwb-detail-${domSafeId(row.id)}`
-            const priceText = rowPriceText(row, boardKey)
-            const priceTitle =
-              row.price && row.price.cny !== null
-                ? [
-                    `人民币 ${formatPrice(row.price, boardKey)}`,
-                    row.price.usd !== null ? `原币 ${formatUsd(row.price.usd)}` : '',
-                    row.price.provider ? `渠道 ${row.price.provider}${row.price.official ? '（官方价）' : '（第三方报价）'}` : '',
-                    row.price.spec || ''
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')
-                : ''
+            const priceText = officialPriceText(row, boardKey)
+            const priceTitle = officialPriceTitle(row, boardKey)
             return (
               <React.Fragment key={row.id}>
                 <tr
@@ -290,7 +284,7 @@ export default function BoardTable({
                       <i style={{ width: eloMeterWidth(row, fullBoardMax) }} />
                     </span>
                   </td>
-                  <td className="vwb-td vwb-td-price" title={priceTitle || '暂无人民币价格'}>
+                  <td className="vwb-td vwb-td-price" title={priceTitle}>
                     {priceText === '—' ? (
                       <span className="vwb-muted">—</span>
                     ) : (

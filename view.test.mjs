@@ -17,6 +17,7 @@ import {
   PAGE_SIZES,
   QUADRANT_SHORT,
   SORT_KEYS,
+  SORT_LABELS,
   TOP_TABS,
   TREND_MAX,
   TREND_METRICS,
@@ -57,6 +58,9 @@ import {
   normalizeRows,
   normalizeState,
   normalizeTrend,
+  officialPriceText,
+  officialPriceTitle,
+  officialPriceValue,
   pageWindow,
   paginateRows,
   priceTags,
@@ -528,6 +532,99 @@ test('priceTags：第三方渠道报价与起步价有明确小标记', () => {
   assert.deepEqual(officialFrom.map((tag) => tag.key), ['from'])
 })
 
+test('官方参考价格列：仅官方有效人民币展示，保留单位/起步价/零值，渠道价提示详情', () => {
+  const rows = normalizeRows([
+    rawRow({ id: 'official-img', price: rawPrice({ cny: 0.35, usd: 0.05, unit: '张', provider: 'OpenAI API', official: true, spec: 'Starting at $0.04' }) }),
+    rawRow({ id: 'official-zero', price: rawPrice({ cny: 0, usd: 0, unit: '张', provider: '免费官方', official: true, spec: '免费' }) }),
+    rawRow({ id: 'channel-cny', price: rawPrice({ cny: 0.2, usd: 0.03, unit: '张', provider: 'fal.ai', official: false, spec: '起步价' }) }),
+    rawRow({ id: 'channel-zero', price: rawPrice({ cny: 0, usd: 0, unit: '张', provider: 'free', official: false, spec: '免费' }) }),
+    rawRow({ id: 'channel-usd', price: rawPrice({ cny: null, usd: 0.02, unit: '张', provider: '', official: false, spec: '按量' }) }),
+    rawRow({ id: 'official-nocny', price: rawPrice({ cny: null, usd: 0.02, unit: '张', provider: '官方', official: true, spec: '按量' }) }),
+    rawRow({ id: 'missing', price: null })
+  ])
+  const byId = Object.fromEntries(rows.map((row) => [row.id, row]))
+
+  assert.equal(officialPriceValue(byId['official-img']), 0.35)
+  assert.equal(officialPriceText(byId['official-img'], 'text_to_image'), '¥0.35/张')
+  const officialTitle = officialPriceTitle(byId['official-img'], 'text_to_image')
+  assert.ok(officialTitle.includes('官方参考价格 ¥0.35/张'))
+  assert.ok(officialTitle.includes('原币 $0.05'))
+  assert.ok(officialTitle.includes('渠道 OpenAI API（官方价）'))
+  assert.ok(officialTitle.includes('Starting at $0.04'))
+  assert.deepEqual(priceTags(byId['official-img'].price).map((tag) => tag.key), ['from'])
+
+  // 零值属于有效官方价，保留单位且不当作缺值
+  assert.equal(officialPriceValue(byId['official-zero']), 0)
+  assert.equal(officialPriceText(byId['official-zero'], 'text_to_image'), '¥0/张')
+  const zeroTitle = officialPriceTitle(byId['official-zero'], 'text_to_image')
+  assert.ok(zeroTitle.includes('官方参考价格 ¥0/张'))
+  assert.ok(zeroTitle.includes('原币 $0'))
+
+  // 渠道价、仅原币的渠道价与官方缺人民币：主列均显示 —，不冒充官方参考价
+  for (const id of ['channel-cny', 'channel-zero', 'channel-usd']) {
+    const row = byId[id]
+    assert.equal(officialPriceValue(row), null, id)
+    assert.equal(officialPriceText(row, 'text_to_image'), '—', id)
+    const title = officialPriceTitle(row, 'text_to_image')
+    assert.ok(title.includes('第三方渠道报价') && title.includes('展开详情查看价格'), id)
+    assert.ok(!title.includes('官方参考价格'), id)
+    assert.ok(!title.includes('¥0.2') && !title.includes('¥0') && !title.includes('$0.03'), id)
+  }
+  assert.equal(officialPriceValue(byId['official-nocny']), null)
+  assert.equal(officialPriceText(byId['official-nocny'], 'text_to_image'), '—')
+  assert.equal(officialPriceTitle(byId['official-nocny'], 'text_to_image'), '暂无官方参考价格')
+  assert.equal(officialPriceValue(byId['missing']), null)
+  assert.equal(officialPriceText(byId['missing'], 'text_to_image'), '—')
+  assert.equal(officialPriceTitle(byId['missing'], 'text_to_image'), '暂无官方参考价格')
+  assert.equal(officialPriceValue(null), null)
+  assert.equal(officialPriceText(null), '—')
+  assert.equal(officialPriceTitle(null), '暂无官方参考价格')
+
+  // 原始数据与通用价格文本保留，供详情 / 对比 / 图表继续使用
+  assert.equal(byId['channel-cny'].price.cny, 0.2)
+  assert.equal(byId['channel-cny'].price.official, false)
+  assert.equal(formatPrice(byId['channel-cny'].price, 'text_to_image'), '¥0.2/张')
+
+  // 视频榜单：秒单位与起步价保留，渠道价仍不展示
+  const video = normalizeRows([
+    rawRow({ id: 'video-official', price: rawPrice({ cny: 0.6, usd: 0.08, unit: '秒', official: true, spec: '起步价' }) }),
+    rawRow({ id: 'video-channel', price: rawPrice({ cny: 1.2, usd: 0.17, unit: '秒', official: false, provider: '渠道' }) }),
+    rawRow({ id: 'video-fallback', price: rawPrice({ cny: 2, usd: 0.28, unit: '', official: true }) })
+  ])
+  assert.equal(officialPriceText(video[0], 'text_to_video'), '¥0.6/秒')
+  assert.ok(officialPriceTitle(video[0], 'text_to_video').includes('官方参考价格 ¥0.6/秒'))
+  assert.ok(priceTags(video[0].price).some((tag) => tag.key === 'from'))
+  assert.equal(officialPriceText(video[1], 'text_to_video'), '—')
+  assert.ok(officialPriceTitle(video[1], 'text_to_video').includes('展开详情查看价格'))
+  assert.equal(officialPriceText(video[2], 'image_to_video'), '¥2/秒')
+})
+
+test('官方参考价格排序：仅用可见官方价，非官方及缺失双向置底且保持稳定', () => {
+  assert.equal(SORT_LABELS.price, '官方参考价格')
+  const rows = normalizeRows([
+    rawRow({ id: 'official-05', rank: 1, price: rawPrice({ cny: 0.5, official: true }) }),
+    rawRow({ id: 'channel-001', rank: 2, price: rawPrice({ cny: 0.01, official: false, provider: '渠道' }) }),
+    rawRow({ id: 'official-zero', rank: 3, price: rawPrice({ cny: 0, official: true }) }),
+    rawRow({ id: 'missing', rank: 4, price: null }),
+    rawRow({ id: 'official-02', rank: 5, price: rawPrice({ cny: 0.2, official: true }) }),
+    rawRow({ id: 'channel-zero', rank: 6, price: rawPrice({ cny: 0, official: false }) }),
+    rawRow({ id: 'official-nocny', rank: 7, price: rawPrice({ cny: null, usd: 0.02, official: true }) }),
+    rawRow({ id: 'official-02b', rank: 8, price: rawPrice({ cny: 0.2, official: true }) })
+  ])
+  const original = rows.map((row) => row.id)
+  assert.deepEqual(sortRows(rows, 'price', 'asc').map((row) => row.id), [
+    'official-zero', 'official-02', 'official-02b', 'official-05',
+    'channel-001', 'missing', 'channel-zero', 'official-nocny'
+  ])
+  assert.deepEqual(sortRows(rows, 'price', 'desc').map((row) => row.id), [
+    'official-05', 'official-02', 'official-02b', 'official-zero',
+    'channel-001', 'missing', 'channel-zero', 'official-nocny'
+  ])
+  assert.deepEqual(rows.map((row) => row.id), original)
+  assert.deepEqual(toggleSort('rank', 'asc', 'price'), { sortKey: 'price', sortDir: 'asc' })
+  assert.deepEqual(toggleSort('price', 'asc', 'price'), { sortKey: 'price', sortDir: 'desc' })
+})
+
 test('时间与状态文本按北京时间展示', () => {
   assert.equal(formatTime('2026-12-17T01:05:00Z'), '2026-12-17 09:05')
   assert.equal(formatTime('2026-12-16T16:30:00Z'), '2026-12-17 00:30')
@@ -580,10 +677,10 @@ test('sortRows：缺值始终排末位且保持稳定', () => {
   assert.deepEqual(byChangeAsc.map((row) => row.id), ['gpt-image-2', 'flux-3', 'seedream-5', 'mystery', 'qwen-image'])
 
   const byPriceAsc = sortRows(sampleRows, 'price', 'asc')
-  // cny 缺失（flux-3 无 price、qwen-image cny=null）始终排末尾，原顺序保持
-  assert.deepEqual(byPriceAsc.map((row) => row.id), ['mystery', 'seedream-5', 'gpt-image-2', 'flux-3', 'qwen-image'])
+  // 仅官方有效人民币价可排序：flux-3 缺价、qwen-image/mystery 为渠道价，均排末尾且保持原顺序
+  assert.deepEqual(byPriceAsc.map((row) => row.id), ['seedream-5', 'gpt-image-2', 'flux-3', 'qwen-image', 'mystery'])
   const byPriceDesc = sortRows(sampleRows, 'price', 'desc')
-  assert.deepEqual(byPriceDesc.map((row) => row.id), ['gpt-image-2', 'seedream-5', 'mystery', 'flux-3', 'qwen-image'])
+  assert.deepEqual(byPriceDesc.map((row) => row.id), ['gpt-image-2', 'seedream-5', 'flux-3', 'qwen-image', 'mystery'])
 
   const byEloDesc = sortRows(sampleRows, 'elo', 'desc')
   assert.deepEqual(byEloDesc.map((row) => row.id), ['seedream-5', 'gpt-image-2', 'flux-3', 'qwen-image', 'mystery'])
@@ -1309,7 +1406,8 @@ test(
       detailId: 'channel-from',
       onToggleDetail() {}
     })
-    assert.ok(priceHtml.includes('vwb-price-tag is-channel'))
+    // 主表不再展示渠道价与渠道小标记，详情的起步价与第三方标识保留
+    assert.ok(!priceHtml.includes('vwb-price-tag is-channel'))
     assert.ok(priceHtml.includes('vwb-price-tag is-from'))
     assert.ok(priceHtml.includes('第三方报价'))
     const plainHtml = html(tableModule.default, {
@@ -1325,6 +1423,88 @@ test(
     })
     assert.ok(!plainHtml.includes('vwb-link-btn'), '官网为空时应隐藏按钮')
 
+    // 官方参考价格列：表头 / 排序可访问标签 / 悬浮提示一致，渠道价与缺价仅显示 —
+    const mixedRows = view.normalizeRows([
+      rawRow({ id: 'official-img', name: 'Official Image', rank: 1, price: rawPrice({ cny: 0.35, usd: 0.05, unit: '张', official: true, provider: 'OpenAI API', spec: 'Starting at $0.04' }) }),
+      rawRow({ id: 'official-zero', name: 'Official Zero', rank: 2, price: rawPrice({ cny: 0, usd: 0, unit: '张', official: true, provider: '官方免费', spec: '免费' }) }),
+      rawRow({ id: 'channel-cny', name: 'Channel Model', rank: 3, price: rawPrice({ cny: 0.2, usd: 0.03, unit: '张', official: false, provider: 'fal.ai', spec: '起步价' }) }),
+      rawRow({ id: 'missing-price', name: 'Missing Model', rank: 4, price: null })
+    ])
+    const mixedHtml = html(tableModule.default, {
+      boardKey: 'text_to_image',
+      rows: mixedRows,
+      sortKey: 'price',
+      sortDir: 'asc',
+      onSort() {},
+      compareIds: [],
+      onToggleCompare() {},
+      detailId: 'channel-cny',
+      onToggleDetail() {}
+    })
+    assert.ok(mixedHtml.includes('官方参考价格'))
+    assert.ok(!mixedHtml.includes('人民币价格'))
+    assert.ok(mixedHtml.includes('title="按官方参考价格排序"'))
+    assert.ok(mixedHtml.includes('aria-label="按官方参考价格排序"'))
+    assert.ok(mixedHtml.includes('aria-sort="ascending"'))
+    const rowMarkup = (markup, id) => {
+      const start = markup.indexOf('data-model-id="' + id + '"')
+      assert.ok(start >= 0, '缺少行 ' + id)
+      const end = markup.indexOf('</tr>', start)
+      return markup.slice(start, end)
+    }
+    const officialImgRow = rowMarkup(mixedHtml, 'official-img')
+    assert.ok(officialImgRow.includes('vwb-price-value">¥0.35/张'))
+    assert.ok(officialImgRow.includes('vwb-price-tag is-from'))
+    assert.ok(officialImgRow.includes('官方参考价格 ¥0.35/张'))
+    assert.ok(officialImgRow.includes('原币 $0.05'))
+    assert.ok(officialImgRow.includes('渠道 OpenAI API（官方价）'))
+    assert.ok(officialImgRow.includes('Starting at $0.04'))
+    const officialZeroRow = rowMarkup(mixedHtml, 'official-zero')
+    assert.ok(officialZeroRow.includes('vwb-price-value">¥0/张'))
+    assert.ok(officialZeroRow.includes('官方参考价格 ¥0/张'))
+    const channelRow = rowMarkup(mixedHtml, 'channel-cny')
+    assert.ok(channelRow.includes('title="第三方渠道报价，展开详情查看价格"'))
+    assert.ok(channelRow.includes('vwb-muted">—</span>'))
+    assert.ok(!channelRow.includes('¥0.2'))
+    assert.ok(!channelRow.includes('vwb-price-tag'))
+    assert.ok(!channelRow.includes('官方价'))
+    const missingRow = rowMarkup(mixedHtml, 'missing-price')
+    assert.ok(missingRow.includes('title="暂无官方参考价格"'))
+    assert.ok(missingRow.includes('vwb-muted">—</span>'))
+    // 展开详情仍保留折算价、价格条件、渠道、第三方标识与来源
+    assert.ok(mixedHtml.includes('¥0.2/张'))
+    assert.ok(mixedHtml.includes('第三方报价'))
+    assert.ok(mixedHtml.includes('vwb-badge is-warn'))
+    assert.ok(mixedHtml.includes('fal.ai'))
+    assert.ok(mixedHtml.includes('起步价'))
+    assert.ok(mixedHtml.includes('vwb-price-tag is-from'))
+
+    // 视频榜单：秒单位、起步价与渠道提示
+    const videoRows = view.normalizeRows([
+      rawRow({ id: 'video-official', name: 'Video Official', price: rawPrice({ cny: 0.6, usd: 0.08, unit: '秒', official: true, provider: '官方', spec: '起步价' }) }),
+      rawRow({ id: 'video-channel', name: 'Video Channel', price: rawPrice({ cny: 1.2, usd: 0.17, unit: '秒', official: false, provider: '渠道' }) })
+    ])
+    const videoHtml = html(tableModule.default, {
+      boardKey: 'text_to_video',
+      rows: videoRows,
+      sortKey: 'price',
+      sortDir: 'desc',
+      onSort() {},
+      compareIds: [],
+      onToggleCompare() {},
+      detailId: '',
+      onToggleDetail() {}
+    })
+    assert.ok(videoHtml.includes('aria-sort="descending"'))
+    const videoOfficialRow = rowMarkup(videoHtml, 'video-official')
+    assert.ok(videoOfficialRow.includes('vwb-price-value">¥0.6/秒'))
+    assert.ok(videoOfficialRow.includes('vwb-price-tag is-from'))
+    assert.ok(videoOfficialRow.includes('官方参考价格 ¥0.6/秒'))
+    const videoChannelRow = rowMarkup(videoHtml, 'video-channel')
+    assert.ok(videoChannelRow.includes('title="第三方渠道报价，展开详情查看价格"'))
+    assert.ok(videoChannelRow.includes('vwb-muted">—</span>'))
+    assert.ok(!videoChannelRow.includes('¥1.2'))
+
     const compareHtml = html(tableModule.ComparePanel, {
       boardKey: 'text_to_image',
       compareIds: ['seedream-5', 'gpt-image-2'],
@@ -1336,6 +1516,20 @@ test(
     })
     assert.equal((compareHtml.match(/data-testid="vwb-compare-card"/g) || []).length, 2)
     assert.ok(compareHtml.includes('清空对比'))
+
+    // 同榜对比仍展示通用价格与渠道标记，不误标为官方参考价
+    const compareChannelHtml = html(tableModule.ComparePanel, {
+      boardKey: 'text_to_image',
+      compareIds: ['official-img', 'channel-cny'],
+      compareRows: mixedRows.filter((row) => row.id === 'official-img' || row.id === 'channel-cny'),
+      hint: view.compareNotice(2),
+      onRemove() {},
+      onClear() {},
+      onOpenDetail() {}
+    })
+    assert.ok(compareChannelHtml.includes('¥0.2/张'))
+    assert.ok(compareChannelHtml.includes('vwb-price-tag is-channel'))
+    assert.ok(!compareChannelHtml.includes('官方参考价格'))
 
     // 图表：条形、散点、趋势与首日空态
     const ChartsSection = loadModule('Charts.jsx').default
