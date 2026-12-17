@@ -1,0 +1,53 @@
+{
+  "name": "dsh-visual-workbench",
+  "version": "1.0.0",
+  "description": "视觉工作台：查看文生图、图像编辑、文生视频与图生视频模型榜单、价格和趋势，支持定时刷新与本地历史。",
+  "type": "module",
+  "main": "./host.mjs",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./host.mjs",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon.svg": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "*.mjs",
+    "!*.test.mjs",
+    "!verify*.mjs",
+    "!build.mjs",
+    "!tests/",
+    "!test/",
+    "credential.py",
+    "lib/",
+    "locale/",
+    "icon.svg",
+    "cordis.patch.yml"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test",
+    "prepack": "node build.mjs"
+  },
+  "devDependencies": {
+    "@swc/core": "1.16.22",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="视觉工作台">
+  <rect x="1.9" y="2.4" width="12.2" height="8.4" rx="1.6"/>
+  <circle cx="5.4" cy="5.8" r="1.05" fill="currentColor" stroke="none"/>
+  <path d="M2.9 9.6 5.9 6.9l2.2 1.9 2.1-1.8 3.1 2.6"/>
+  <path d="M4.6 13.3h6.8"/>
+</svg>

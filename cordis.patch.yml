@@ -1,0 +1,4 @@
+- insert:
+    - id: visual-workbench
+      name: dsh-visual-workbench
+      config: {}

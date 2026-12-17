@@ -29,3 +29,8 @@ coverage/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Plugin build and package outputs
+/lib/
+/release/
+*.tgz
