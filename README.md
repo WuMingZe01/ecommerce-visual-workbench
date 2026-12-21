@@ -2,7 +2,9 @@
 
 在 DSH 桌面版里管理商品素材，用无限画布组织参考图与分镜，再调用自己的图片或视频服务。支持 Windows 和 macOS。个人和组织都可以免费使用，第三方 API 按各自的规则计费。
 
-**[下载 3.1.0 通用插件包](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v3.1.0/dsh-visual-workbench.tgz)**　·　[校验文件](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v3.1.0/SHA256SUMS.txt)　·　[更新记录](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/CHANGELOG.md)
+**[下载 3.1.0 通用插件包](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v3.1.0/dsh-visual-workbench.tgz)**　·　[校验文件](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v3.1.0/SHA256SUMS.txt)　·　[更新记录](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/CHANGELOG.md)
+
+[发行说明](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v3.1.0)　·　[始终下载最新版](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/latest/download/dsh-visual-workbench.tgz)　·　[3.1.0 备用下载](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v3.1.0/dsh-visual-workbench.tgz)
 
 ## 安装和升级
 
@@ -11,10 +13,10 @@
 3. 从侧栏打开「视觉工作台」。导入一张商品图，选择颜色和用途，再点「确认导入所选」，即可在创意画布中使用。
 
 ```text
-https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v3.1.0/dsh-visual-workbench.tgz
+https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v3.1.0/dsh-visual-workbench.tgz
 ```
 
-请使用上方插件包。仓库根目录的源文件、package.json 和 [v1.1.1 发行版](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v1.1.1) 对应旧版榜单插件。下载仓库 ZIP 或旧版安装包不会得到 3.1.0。
+复制上方固定版本地址可以避免旧链接的版本缓存。仓库根目录的源文件、package.json 和 [v1.1.1 发行版](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v1.1.1) 对应旧版榜单插件。下载仓库 ZIP 或旧版安装包不会得到 3.1.0。
 
 ### 已经装过
 
@@ -30,6 +32,6 @@ https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/dis
 
 ## 许可与反馈
 
-3.1.0 新增的自有代码采用[免费闭源使用许可](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/EULA.md)。早期开源代码继续适用[原 MIT 许可](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/LICENSE)。第三方组件按其各自许可分发，详见包内 THIRD-PARTY-LICENSES.txt。[Mediabunny 1.66.8 对应源码](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v3.1.0/third-party-mediabunny-1.66.8-src.zip)供查阅，无需安装。
+3.1.0 新增的自有代码采用[免费闭源使用许可](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/EULA.md)。早期开源代码继续适用[原 MIT 许可](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/LICENSE)。第三方组件按其各自许可分发，详见包内 THIRD-PARTY-LICENSES.txt。[Mediabunny 1.66.8 对应源码](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v3.1.0/third-party-mediabunny-1.66.8-src.zip)供查阅，无需安装。
 
 请阅读[隐私说明](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/PRIVACY.md)。在 [Issues](https://github.com/WuMingZe01/ecommerce-visual-workbench/issues) 反馈时请附系统和插件版本，隐去密钥、账户信息和业务素材。
