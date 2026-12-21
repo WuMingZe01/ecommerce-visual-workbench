@@ -1,0 +1,42 @@
+name: Publish the verified DSH 3.1.0 installer
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v3.1.0.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'WuMingZe01/ecommerce-visual-workbench' && github.event.before == '3268ccf940e735a7c2904829a0530a35e5819f1d'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the three public release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/3268ccf940e735a7c2904829a0530a35e5819f1d/distributions/v3.1.0'
+          for name in dsh-visual-workbench.tgz third-party-mediabunny-1.66.8-src.zip SHA256SUMS.txt; do
+            curl --proto '=https' -fsS --retry 4 --retry-all-errors "$base/$name" -o "$name"
+          done
+          echo '3a6c09570b50ec3cea3461b89ebb741fd3e0db3d555367bdc31a9d12164326dd  SHA256SUMS.txt' | sha256sum --check
+          sha256sum --strict --check SHA256SUMS.txt
+      - name: Attach installers and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'NOTES'
+          **[下载 3.1.0 通用插件包](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v3.1.0/dsh-visual-workbench.tgz)** · Windows 和 macOS 均需 DSH 桌面版。
+
+          1. 在 DSH 中打开「插件」→「添加插件」，粘贴上方下载链接，启用后按提示重载。
+          2. 打开「视觉工作台」，导入商品素材后可使用创意画布、分镜和个人模型渠道。生成服务费用由相应服务商收取。
+          3. 从 1.1.1 升级请保留榜单目录和系统凭据。同机同账户下已有的有效榜单密钥可以继续使用。内部预览版使用独立数据，请先备份并停用。
+
+          安装时只需 .tgz 文件。SHA256SUMS.txt 用于核验下载内容，其余压缩包无需安装。
+          新增自有代码免费闭源，原有 MIT 授权保留。[使用条款](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/EULA.md) · [隐私说明](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/PRIVACY.md)
+          NOTES
+          gh release create v3.1.0 --repo "$GITHUB_REPOSITORY" --target 3268ccf940e735a7c2904829a0530a35e5819f1d --latest \
+            --title '视觉工作台 3.1.0 · 无限画布与电商视觉制作' --notes-file notes.md \
+            dsh-visual-workbench.tgz SHA256SUMS.txt third-party-mediabunny-1.66.8-src.zip
