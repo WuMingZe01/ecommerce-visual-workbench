@@ -1,0 +1,42 @@
+name: Publish the verified DSH 3.2.3 installer
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v3.2.3.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'WuMingZe01/ecommerce-visual-workbench' && github.event.before == '650e17f2da99fc5df3454241bbfdb861ae75e2b7'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the three public release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/650e17f2da99fc5df3454241bbfdb861ae75e2b7/distributions/v3.2.3'
+          for name in dsh-visual-workbench.tgz third-party-mediabunny-1.66.8-src.zip SHA256SUMS.txt; do
+            curl --proto '=https' -fsS --retry 4 --retry-all-errors "$base/$name" -o "$name"
+          done
+          echo 'b94c8890e2f950fcb97d7e58e7da48e32d8e1d4eff3a636741ac460a15177e72  SHA256SUMS.txt' | sha256sum --check
+          sha256sum --strict --check SHA256SUMS.txt
+      - name: Attach installers and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'NOTES'
+          **[下载 3.2.3 通用插件包](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v3.2.3/dsh-visual-workbench.tgz)** · Windows 和 macOS 均需 DSH 桌面版。
+
+          1. 包含 3.2.2 的内嵌更新面板修复和 3.2.1 的榜单修复。GitHub 接口限流时，工作台可从同一仓库的公开发布页读取版本信息、校验文件与包大小。
+          2. 3.2.0 和 3.2.1 的内置更新无法自行获取本次修复。请等所有任务结束，保存项目，在 DSH「插件」→「添加插件」粘贴上方 3.2.3 固定下载链接，同名覆盖一次。也可以直接选择下载的 .tgz 文件。请不要卸载或清空数据、凭据。
+          3. 已装 3.2.2 可在工作台顶部「版本更新」中检查并一键升级。若遇限流，可使用上面的固定地址。按提示重载后确认当前版本为 3.2.3。
+
+          安装时只需 .tgz 文件。SHA256SUMS.txt 用于核验下载内容，其余压缩包无需安装。
+          新增自有代码免费闭源，原有 MIT 授权保留。[使用条款](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/EULA.md) · [隐私说明](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/PRIVACY.md)
+          NOTES
+          gh release create v3.2.3 --repo "$GITHUB_REPOSITORY" --target 650e17f2da99fc5df3454241bbfdb861ae75e2b7 --latest \
+            --title '视觉工作台 3.2.3 · 内置更新修复与 GitHub 限流处理' --notes-file notes.md \
+            dsh-visual-workbench.tgz SHA256SUMS.txt third-party-mediabunny-1.66.8-src.zip
