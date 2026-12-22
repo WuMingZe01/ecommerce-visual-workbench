@@ -1,0 +1,50 @@
+name: Publish the verified DSH 4.0.0 installer
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v4.0.0.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'WuMingZe01/ecommerce-visual-workbench' && github.event.before == '713776a576f9d3e6ca466e513cccaa28746554f3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the three public release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/713776a576f9d3e6ca466e513cccaa28746554f3/distributions/v4.0.0'
+          for name in dsh-visual-workbench.tgz third-party-mediabunny-1.66.8-src.zip SHA256SUMS.txt; do
+            curl --proto '=https' -fsS --retry 4 --retry-all-errors "$base/$name" -o "$name"
+          done
+          echo 'ce1d8741e579bd5b97def16d6635747393981f349648117da756641d970bb8f2  SHA256SUMS.txt' | sha256sum --check
+          sha256sum --strict --check SHA256SUMS.txt
+      - name: Attach installers and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'NOTES'
+          **[下载视觉工作台 4.0.0](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v4.0.0/dsh-visual-workbench.tgz)** · 适用于 DSH 桌面版。
+
+          **从 3.2.3 升级**
+
+          1. 等运行中的任务结束，保存项目。建议先导出工作空间备份，单独保留外置素材原件。
+          2. 在原工作台打开「版本更新」→「检查更新」→「一键升级」。按提示重启 DSH，确认版本号为 4.0.0。
+          3. 请保留原电脑、系统账号、DSH 环境和凭据服务。原项目、媒体、配置和渠道密钥沿用原存储。不要卸载旧插件或清空数据。密钥不会随项目包迁移。
+          4. 如网络受限，可在 DSH「插件」→「添加插件」选择上方 .tgz，同名覆盖。独立预览版与正式版的数据相互隔离。
+
+          **本版功能**
+
+          - 整单制作、首张确认、预算和任务追踪。
+          - 主图排版、790 像素宽详情、分片输出、分文件审核及交付校验。
+          - 离线演练结果仅供验证。真实生成需选择已授权的渠道和素材，可能产生费用。
+
+          安装只需 .tgz。SHA256SUMS.txt 供校验使用。新增自有代码采用免费闭源许可，原有 MIT 授权保留。[使用条款](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/EULA.md) · [隐私说明](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/PRIVACY.md)
+          NOTES
+          gh release create v4.0.0 --repo "$GITHUB_REPOSITORY" --target 713776a576f9d3e6ca466e513cccaa28746554f3 --latest \
+            --title '视觉工作台 4.0.0 · 整单制作、主图、详情与交付' --notes-file notes.md \
+            dsh-visual-workbench.tgz SHA256SUMS.txt third-party-mediabunny-1.66.8-src.zip
