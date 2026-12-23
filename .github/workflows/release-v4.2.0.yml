@@ -1,0 +1,134 @@
+name: Publish Visual Workbench 4.2.0
+'on':
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v4.2.0.yml']
+permissions: {}
+jobs:
+  release:
+    if: >-
+      github.repository == 'WuMingZe01/ecommerce-visual-workbench' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event.before == '3c57ae172a8916f1d1b479d264fcaeaa750fde6b' &&
+      github.event.forced == false && github.event.deleted == false
+    permissions:
+      contents: write
+    concurrency:
+      group: release-v4.2.0
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RELEASE_TARGET: 'a9846197928529eb466120151ef3b32455696e26'
+    steps:
+      - name: Verify release assets from the pinned commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TARGET" =~ ^[0-9a-f]{40}$ ]]
+          base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$RELEASE_TARGET/distributions/v4.2.0"
+          while read -r digest bytes name; do
+            curl --proto '=https' -fsS --retry 4 --retry-all-errors "$base/$name" -o "$name"
+            printf '%s  %s\n' "$digest" "$name" | sha256sum --strict --check -
+            test "$(wc -c < "$name" | tr -d '[:space:]')" = "$bytes"
+          done <<'ASSETS'
+          342c8e60dd504e749aa1c9d7f9181f9a9376cd7a080286f7da399d437b7d7bca 3171196 dsh-visual-workbench.tgz
+          b7356443ef17cb3b9610d59ef970b12441d8ad0c3184383330064fb4b6ca690d 534852 third-party-mediabunny-1.66.8-src.zip
+          c3f9133e469f2836bae312841b651c149d251bae1ba2b2789e1ad3001e5791de 195 SHA256SUMS.txt
+          ASSETS
+          sha256sum --strict --check SHA256SUMS.txt
+      - name: Verify the draft and publish as latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES: |
+            **[下载视觉工作台 4.2.0](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v4.2.0/dsh-visual-workbench.tgz)** · [SHA-256 校验清单](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v4.2.0/SHA256SUMS.txt) · [使用说明](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/v4.2.0/README.md)
+
+            ## 本版更新
+
+            - 同一制作单衔接套用模板、快速生成、无限画布和多轨剪辑。按款号、品牌和款色核对原片，模板版本随单保存。
+            - 标准流程逐色审核 19 张主图与 9 个详情模块。自定义模板可指定主图规格和随包件数，含 SKU 的模板可输出逐色实拍色图。
+            - 图位、商品资料和成片按实际变化复审。视频退回可从时间码批注回到原工程。审核通过的成品按制作单范围打包，PSD／PSB 工作稿可单独导出。
+            - 个人工作区集中管理备份和团队入口。独立草稿、旧工程、预算和原任务回执可从原位置继续。
+
+            ## 从 4.1.3 升级
+
+            先等任务、写入和导出结束，保存完整工作档 ZIP，另存外置原件、对账 CSV 和旧版安装包。团队管理员请另做团队快照并停服。在原配置点击左上角「视觉工作台 → 检查更新」，确认 4.2.0 后点「一键升级」，完成后重启核对版本。若提示「安装结果待核验」，请先重启确认实际版本。也可下载已核验的同名包覆盖安装。
+
+            恢复完整工作档后请重新核对外发许可。需要回退时，先保存 4.2.0 新增工作，再用 4.1.3 原版包和升级前备份在独立配置验证。4.1.3 可能拦截新版按局部审批过的详情。保留已交付文件，回到 4.2.0 继续制作或复审。 [升级与回退说明](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/v4.2.0/RELEASE.md#从-413-升级与回退) · [4.1.3 原版](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v4.1.3)
+
+            ## 实测范围
+
+            macOS DSH 0.3.0-rc.4 已实测新装、同名升级与回退，以及完整档、出片和对账 CSV。Windows 使用路径和安装夹具，团队使用本机回环环境。外部付费模型和新租卡本轮采用隔离验证，PSD／PSB 已做结构回读。 [完整范围](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/v4.2.0/RELEASE.md#验证范围)
+
+            安装包沿用验收时的文件，包内随附说明含验收阶段用语。正式发布状态以标签 `v4.2.0` 为准。安装包 SHA-256 为 `342c8e60dd504e749aa1c9d7f9181f9a9376cd7a080286f7da399d437b7d7bca`。 [Mediabunny 对应源码](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v4.2.0/third-party-mediabunny-1.66.8-src.zip)
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          tag=v4.2.0
+          assets=(dsh-visual-workbench.tgz third-party-mediabunny-1.66.8-src.zip SHA256SUMS.txt)
+          test -n "$RELEASE_NOTES"
+          test "${RELEASE_NOTES%$'\n'}" != '__'NOTES'__'
+
+          check_refs() {
+            local main latest tag_count
+            main="$(gh api "$repo/git/ref/heads/main" --jq '.object.sha')"
+            latest="$(gh api "$repo/releases/latest" --jq '.tag_name')"
+            tag_count="$(gh api "$repo/git/matching-refs/tags/$tag" --jq '[.[] | select(.ref == "refs/tags/v4.2.0")] | length')"
+            [[ "$main" == "$GITHUB_SHA" && "$latest" == v4.1.3 && "$tag_count" == 0 ]] || {
+              printf 'Release prerequisites failed (main=%s, latest=%s, matching tags=%s)\n' "$main" "$latest" "$tag_count" >&2
+              return 1
+            }
+          }
+
+          release_ids() {
+            gh api --paginate "$repo/releases?per_page=100" --jq '.[] | select(.tag_name == "v4.2.0") | .id'
+          }
+
+          comparison="$(gh api "$repo/compare/$RELEASE_TARGET...$GITHUB_SHA" --jq '.status')"
+          if [[ "$comparison" != ahead && "$comparison" != identical ]]; then
+            printf 'Release target is outside the main push ancestry (%s)\n' "$comparison" >&2
+            exit 1
+          fi
+          check_refs
+          existing="$(release_ids)"
+          test -z "$existing"
+
+          printf '%s' "$RELEASE_NOTES" > notes.md
+          gh release create "$tag" --draft --repo "$GITHUB_REPOSITORY" --target "$RELEASE_TARGET" \
+            --title '视觉工作台 4.2.0' --notes-file notes.md "${assets[@]}"
+          id="$(release_ids)"
+          [[ "$id" =~ ^[0-9]+$ ]]
+          gh api "$repo/releases/$id" > draft.json
+          python3 - "${assets[@]}" <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import sys
+
+          release = json.loads(Path("draft.json").read_text())
+          if (
+              release["draft"] is not True
+              or release["prerelease"] is not False
+              or release["tag_name"] != "v4.2.0"
+              or release["target_commitish"] != os.environ["RELEASE_TARGET"]
+          ):
+              raise SystemExit("Unexpected draft state, tag, or target")
+          assets = release["assets"]
+          names = sys.argv[1:]
+          if sorted(asset["name"] for asset in assets) != sorted(names):
+              raise SystemExit("Unexpected draft asset names")
+          for asset in assets:
+              path = Path(asset["name"])
+              size = path.stat().st_size
+              digest = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+              if asset["state"] != "uploaded" or asset["size"] != size or asset["digest"] != digest:
+                  raise SystemExit(f"Draft verification failed for {path.name}")
+              print("Verified", path.name, size, digest)
+          PY
+          check_refs
+          gh api --method PATCH "$repo/releases/$id" -F draft=false -F prerelease=false -f make_latest=true --jq '.html_url'
+          gh api "$repo/releases/latest" | jq -e --argjson id "$id" --arg tag "$tag" \
+            '.id == $id and .tag_name == $tag and .draft == false and .prerelease == false'
+          test "$(gh api "$repo/commits/tags/$tag" --jq '.sha')" = "$RELEASE_TARGET"
