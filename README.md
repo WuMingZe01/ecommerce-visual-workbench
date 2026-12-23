@@ -1,18 +1,20 @@
-# 视觉工作台 · 4.0.1
+# 视觉工作台 · 4.0.2
 
 在 DSH 桌面版里按款号、颜色整理商品实拍，制作主图、详情页和视频，逐件审完再交付。可在本机完成选片、排版、剪辑和备份。个人与组织可免费使用工作台，可选的第三方服务单独收费。
 
-**[下载 4.0.1 插件包](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v4.0.1/dsh-visual-workbench.tgz)**　·　[SHA-256 校验文件](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.0.1/SHA256SUMS.txt)　·　[更新记录](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/CHANGELOG.md)
+**[下载 4.0.2 插件包](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v4.0.2/dsh-visual-workbench.tgz)**　·　[SHA-256 校验文件](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.0.2/SHA256SUMS.txt)　·　[更新记录](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/CHANGELOG.md)
 
 ## 安装
 
-在 DSH 桌面版打开「插件」→「添加插件」，选择下载好的文件或粘贴下方地址。核对包名 `dsh-visual-workbench`、版本 `4.0.1`，按提示启用并重载。从侧栏打开「视觉工作台」。
+使用 4.0.1 的用户请先保存工作并等待任务结束，打开「版本更新」，点击「检查更新」，看到 4.0.2 后选择「一键升级」，按提示确认并重启宿主。无需卸载原插件。
+
+在 DSH 桌面版打开「插件」→「添加插件」，选择下载好的文件或粘贴下方地址。核对包名 `dsh-visual-workbench`、版本 `4.0.2`，按提示启用并重载。从侧栏打开「视觉工作台」。
 
 ```text
-https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v4.0.1/dsh-visual-workbench.tgz
+https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v4.0.2/dsh-visual-workbench.tgz
 ```
 
-也可用[备用安装包](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.0.1/dsh-visual-workbench.tgz)。仓库根目录保留早期榜单插件源码，直接下载仓库 ZIP 无法安装工作台。
+也可用[备用安装包](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.0.2/dsh-visual-workbench.tgz)。仓库根目录保留早期榜单插件源码，直接下载仓库 ZIP 无法安装工作台。
 
 macOS 已核对桌面宿主的安装和重载，以及 Photoshop 2024 的文本层与嵌入智能对象编辑。Windows 与 macOS 使用同一个包。Windows 路径、文件选择、升级和回退经过隔离兼容性测试，尚未完成 Windows 真机全流程验收。
 
@@ -63,6 +65,12 @@ macOS 已核对桌面宿主的安装和重载，以及 Photoshop 2024 的文本�
 
 选择更高的导出分辨率不会补回原片中缺失的纹理。模型生成、超分和剪辑输出的实际尺寸可能不同。单独下载原件保留原生尺寸，审片副本便于传阅，交付请核对母版。重建时间线前会保留一份切回用的剪辑稿，请另存更早的版本。
 
+## 查看模型参考价格
+
+「模型排行」的文生图、图片编辑、文生视频和图生视频榜单优先显示 [APIKO 中文模型目录](https://apiko.app/zh/models) 的人民币报价。查看详情可核对来源、时间、档位和单位。区间价格在小窗口中显示起价，详情保留完整区间。缺少对应报价时沿用原有价格及来源，两者都没有则显示「—」。选择历史榜期只使用当天已保存的报价。
+
+「定时任务 → 调度状态」每天北京时间 08:55 独立更新参考价格，首次启动或错过更新时自动补跑。价格更新默认开启，即使原榜单任务已暂停，也可在「定时任务 → 调度状态」单独暂停价格更新。如需提前同步，点击「立即更新价格」。读取失败时保留最近 36 小时内核实的价格，超时后回到原来源。榜单价格用于选型，生成前请按所选账号和规格重新核价。
+
 ## 使用自己的模型账号
 
 **本机制作不需要密钥。** 需要生成时，在「模型中心」选择 APIKO，保存密钥，按账号可用范围搜索和筛选图片、视频模型。按需选择 Nano Banana、GPT Image、Muse Video 2.0、Seedance 等，核对当前输入、比例、尺寸、时长和音轨。显示在目录中的模型可能缺权限、缺少可靠报价或尚无兼容接口，详情会说明限制。
@@ -108,12 +116,12 @@ macOS 已核对桌面宿主的安装和重载，以及 Photoshop 2024 的文本�
 - **先备份，保留原环境。** 等待提交、下载、迁移和导出结束。保存完整 ZIP，另存外置媒体和旧版安装包。关闭其他窗口及旧版本，退出宿主后备份用户主目录下的 `.dsh-visual-workbench` 以及宿主工作区。保留系统凭据，不要先卸载或清空数据。
 - 3.2.2 及以上打开「版本更新」检查，确认后再升级。自动检查默认在启动约 30 秒后和之后约每 6 小时运行，只提示，可关闭。更早版本或检查受限时用上方固定包同名覆盖。重载后核对版本、原项目、库目录和渠道。
 - 同一系统账号和宿主配置可继续使用原有有效凭据。换机、换配置或凭据失效时需重新配置。预览版本与公版独立，切换前请先备份，停用预览版后再导入工作档。预览版密钥与任务不会自动转入。
-- 大工作档启用压缩索引后，后续更改由 4.0.1 读取。旧版只能读到接管前的工作档。若两边都保存过更改，请保留两份记录，分别核对。不要同时在旧版和新版中制作。
-- 升级中断时先重启并核对实际版本。需要回退时，先保留升级后的新数据，使用[4.0.0 原发行包](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v4.0.0)或原先版本同名覆盖，在独立副本中核对升级前备份。旧版本可能不理解新字段或外置素材，避免直接用旧版改写唯一一份新工作档。
+- 大工作档启用压缩索引后，后续更改由 4.0.1 及以上版本读取。更早版本只能读到接管前的工作档。若两边都保存过更改，请保留两份记录，分别核对。不要同时在旧版和新版中制作。
+- 升级中断时先重启并核对实际版本。需要回退时，先保留升级后的新数据，从[4.0.1 发行页](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v4.0.1)或[4.0.0 发行页](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v4.0.0)取回对应安装包，按原先版本同名覆盖，在独立副本中核对升级前备份。旧版本可能不理解新字段或外置素材，避免直接用旧版改写唯一一份新工作档。
 - 榜单可选用个人 [Artificial Analysis 密钥](https://artificialanalysis.ai/data-api/docs)。macOS 使用钥匙串，Windows 榜单凭据功能需要可用的 Python 3.11 和 Tkinter。首启及定时刷新可能联网，定时任务可关闭。公版不包含企业内部连接、云端 ComfyUI 或自动租卡。
 
 ## 许可与反馈
 
-新增自有代码适用[免费闭源使用许可](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/EULA.md)，早期代码沿用[原 MIT 许可](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/LICENSE)。第三方许可见包内 THIRD-PARTY-LICENSES.txt。[Mediabunny 1.66.8 对应源码](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.0.1/third-party-mediabunny-1.66.8-src.zip)无需安装。
+新增自有代码适用[免费闭源使用许可](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/EULA.md)，早期代码沿用[原 MIT 许可](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/LICENSE)。第三方许可见包内 THIRD-PARTY-LICENSES.txt。[Mediabunny 1.66.8 对应源码](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.0.2/third-party-mediabunny-1.66.8-src.zip)无需安装。
 
 请先阅读[隐私说明](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/PRIVACY.md)。在 [Issues](https://github.com/WuMingZe01/ecommerce-visual-workbench/issues) 反馈时只附系统和插件版本、脱敏后的现象与步骤。不要上传业务素材、任务链接、账号或密钥。
