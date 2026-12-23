@@ -1,8 +1,14 @@
-# 视觉工作台 4.1.2 发行说明
+# 视觉工作台 4.1.3 发行说明
 
 公开分发状态以原仓库正式发行页为准。
 
 ## 本次改进
+
+- 在「模型排行 → 定时任务」里查看榜单和价格的调度状态，或切到「本地计划」管理定时备份等任务。已有计划、启停状态和运行记录继续沿用。
+- 点击左上角「视觉工作台」查看版本、检查更新或升级。出现新版提示时，标志旁会显示小红点。关闭面板会留在原来的工作页。回首页请点「工作首页」。
+- 主导航保留八项。按 ⌘ K 或 Ctrl K 搜索「定时任务」和「版本更新」也可直达。
+
+## 4.1.2 的视频与模型缓存功能
 
 - 「视频增强」新增本机快速放大。在支持 WebCodecs 的宿主中，使用 Lanczos 3 调整画幅，保留原件，结果作为当前款色的新候选。该方式不生成新纹理，不调用云端模型。
 - macOS 个人工作台支持智星云单卡。一个款号下，同一工作流可选 1 至 6 条不同款色的素材，一次核价，共用租期和模型。每条素材分别复查外发授权，结果分别验收。个别任务未完成不影响已取回的成片。
@@ -25,7 +31,7 @@
 
 ## 用户安装
 
-正式发行页提供 4.1.2 后，使用旧版的用户请先保存工作并等待任务结束，打开「版本更新」，点击「检查更新」，看到 4.1.2 后选择「一键升级」，按提示确认并重启宿主。无需卸载原插件。
+正式发行页提供 4.1.3 后，使用旧版的用户请先保存工作并等待任务结束，打开「版本更新」，点击「检查更新」，看到 4.1.3 后选择「一键升级」，按提示确认并重启宿主。无需卸载原插件。
 
 在 DSH 桌面版中按 [README](README.md) 的固定版本地址安装或覆盖更新。使用自己的第三方服务账号时，请先阅读[隐私说明](PRIVACY.md)。版本变化见[更新记录](CHANGELOG.md)，使用范围见[发行许可](EULA.md)。
 
@@ -35,11 +41,11 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [dsh-visual-workbench.tgz](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v4.1.2/dsh-visual-workbench.tgz) | Windows 与 macOS 同一插件包 |
-| [SHA256SUMS.txt](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.1.2/SHA256SUMS.txt) | 插件包的 SHA-256 |
-| [third-party-mediabunny-1.66.8-src.zip](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.1.2/third-party-mediabunny-1.66.8-src.zip) | 随附组件对应源码，无需安装 |
+| [dsh-visual-workbench.tgz](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v4.1.3/dsh-visual-workbench.tgz) | Windows 与 macOS 同一插件包 |
+| [SHA256SUMS.txt](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.1.3/SHA256SUMS.txt) | 插件包的 SHA-256 |
+| [third-party-mediabunny-1.66.8-src.zip](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.1.3/third-party-mediabunny-1.66.8-src.zip) | 随附组件对应源码，无需安装 |
 
-插件包根目录为 `package/`。包名 `dsh-visual-workbench`、插件标识 `visual-workbench`，版本 `4.1.2`。内含桌面宿主、客户端、语言包、图标、许可、说明和第三方声明。仓库根目录保留历史版本，当前发行包以固定版本目录为准。
+插件包根目录为 `package/`。包名 `dsh-visual-workbench`、插件标识 `visual-workbench`，版本 `4.1.3`。内含桌面宿主、客户端、语言包、图标、许可、说明和第三方声明。仓库根目录保留历史版本，当前发行包以固定版本目录为准。
 
 ## 校验
 

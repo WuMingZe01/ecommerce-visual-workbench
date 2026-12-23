@@ -1,8 +1,14 @@
-# 视觉工作台 · 4.1.2
+# 视觉工作台 · 4.1.3
 
 在 DSH 桌面版里按款号、颜色整理商品实拍，制作主图、详情页和视频，逐件审完再交付。可在本机完成选片、排版、剪辑和备份。个人与组织可免费使用工作台，可选的第三方服务单独收费。
 
 公开版本以 [GitHub 正式发行页](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/latest) 为准。
+
+## 4.1.3 导航调整
+
+- 在「模型排行 → 定时任务」里查看榜单和价格的调度状态，或切到「本地计划」管理定时备份等任务。已有计划、启停状态和运行记录继续沿用。
+- 点击左上角「视觉工作台」查看版本、检查更新或升级。出现新版提示时，标志旁会显示小红点。关闭面板会留在原来的工作页。回首页请点「工作首页」。
+- 主导航保留八项。按 ⌘ K 或 Ctrl K 搜索「定时任务」和「版本更新」也可直达。
 
 ## 视频处理和模型缓存
 
@@ -21,13 +27,13 @@
 
 ## 安装
 
-请核对[安装包校验清单](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.1.2/SHA256SUMS.txt)，保留原安装包及完整工作档，确认任务已结束后再由管理员决定是否更新。
+请核对[安装包校验清单](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.1.3/SHA256SUMS.txt)，保留原安装包及完整工作档，确认任务已结束后再由管理员决定是否更新。
 
 在线安装前，请核对正式发行页的版本号与以下固定地址一致。
 
-`https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v4.1.2/dsh-visual-workbench.tgz`
+`https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v4.1.3/dsh-visual-workbench.tgz`
 
-请从桌面宿主的插件管理中安装已发布的通用包。已安装用户可在工作台内点击「版本更新 → 检查更新」，核对版本后确认升级。先等任务和文件写入结束再重启。管理员另需核对团队待办、完成独立备份并停服。
+请从桌面宿主的插件管理中安装已发布的通用包。使用 4.1.2 等旧版时，点击原来的「版本更新 → 检查更新」，核对版本后确认升级。先等任务和文件写入结束再重启。管理员另需核对团队待办、完成独立备份并停服。
 
 **升级前请备份工作空间和外置原件。** 请从原系统账号和桌面插件入口打开。临时网页重启后可能换端口，新地址可能看不到旧项目。请保留原浏览器配置，在原入口导出工作空间 ZIP，在新入口另存现有工作后再恢复。恢复会切换整个工作空间。
 
@@ -96,7 +102,7 @@
 
 四个榜单按张、按次、按秒区分价格。参考信息来自 Jutsu、Genativity、既有官方报价及欧洲央行汇率。保留历史快照，未能可靠匹配时保留原价或显示缺价。目录参考价不可用作扣费授权。
 
-「定时任务 → 调度状态」每天北京时间 08:55 独立更新参考价格，首次启动或错过更新时自动补跑。价格更新默认开启，即使原榜单任务已暂停，也可在「定时任务 → 调度状态」单独暂停价格更新。如需提前同步，点击「立即更新价格」。读取失败时保留最近 36 小时内核实的价格，超时后回到原来源。榜单价格用于选型，生成前请按所选账号和规格重新核价。
+「模型排行 → 定时任务 → 调度状态」每天北京时间 08:55 独立更新参考价格，首次启动或错过更新时自动补跑。价格更新默认开启，即使原榜单任务已暂停，也可在「模型排行 → 定时任务 → 调度状态」单独暂停价格更新。如需提前同步，点击「立即更新价格」。读取失败时保留最近 36 小时内核实的价格，超时后回到原来源。榜单价格用于选型，生成前请按所选账号和规格重新核价。
 
 ## 使用自己的模型账号
 
@@ -134,21 +140,21 @@
 ### 定时备份
 
 1. 在「工作台设置 → 管理存储目录」明确选择本机默认素材目录，确认其他款式的资料也允许存入该盘。定时备份会包含**整个工作空间**。
-2. 打开「定时任务 → 本地计划」，选择「新建定时」。可选「定时完整 ZIP」或「定时引用 ZIP」。后者需另存原件。核对目录后勾选确认，新计划保存后默认停用。可先「运行一次」核对文件，再点「恢复」启用。
+2. 打开「模型排行 → 定时任务 → 本地计划」，选择「新建定时」。可选「定时完整 ZIP」或「定时引用 ZIP」。后者需另存原件。核对目录后勾选确认，新计划保存后默认停用。可先「运行一次」核对文件，再点「恢复」启用。
 3. 工作台打开时按北京时间运行。错过的任务只补一次。新备份不长期写入浏览器。默认目录变更或已有五条新备份记录时，任务会暂停。核对磁盘上的 ZIP 后可移除列表记录，磁盘文件仍保留，请按需自行整理并留异盘副本。
 4. 旧版本机 ZIP 可继续下载。旧定时备份需先编辑并确认目标目录，再启用。定时计划、渠道凭据和平台账目均需单独保留。
 
 ## 升级与回退
 
 - **先备份，保留原环境。** 等待提交、下载、迁移和导出结束。保存完整 ZIP，另存外置媒体和旧版安装包。关闭其他窗口及旧版本，退出宿主后备份用户主目录下的 `.dsh-visual-workbench` 以及宿主工作区。保留系统凭据，不要先卸载或清空数据。
-- 3.2.2 及以上打开「版本更新」检查，确认后再升级。自动检查默认在启动约 30 秒后和之后约每 6 小时运行，只提示，可关闭。更早版本或检查受限时用上方固定包同名覆盖。重载后核对版本、原项目、库目录和渠道。
+- 4.1.3 点击左上角「视觉工作台」检查更新。3.2.2 至 4.1.2 仍用原「版本更新」入口，确认后再升级。自动检查默认在启动约 30 秒后和之后约每 6 小时运行，只提示，可关闭。更早版本或检查受限时用上方固定包同名覆盖。重载后核对版本、原项目、库目录和渠道。
 - 同一系统账号和宿主配置可继续使用原有有效凭据。换机、换配置或凭据失效时需重新配置。预览版本与公版独立，切换前请先备份，停用预览版后再导入工作档。预览版密钥与任务不会自动转入。
 - 大工作档启用压缩索引后，后续更改由 4.0.1 及以上版本读取。更早版本只能读到接管前的工作档。若两边都保存过更改，请保留两份记录，分别核对。不要同时在旧版和新版中制作。
 - 升级中断时先重启并核对实际版本。需要回退时，先保留升级后的新数据，从[4.0.2 发行页](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v4.0.2)、[4.0.1 发行页](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v4.0.1)或[4.0.0 发行页](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v4.0.0)取回对应安装包，按原先版本同名覆盖，在独立副本中核对升级前备份。旧版本可能不理解新字段或外置素材，避免直接用旧版改写唯一一份新工作档。
-- 榜单可选用个人 [Artificial Analysis 密钥](https://artificialanalysis.ai/data-api/docs)。macOS 使用钥匙串，Windows 使用桌面宿主凭据服务保存新密钥，旧凭据仍可尝试读取。首启及定时刷新可能联网，定时任务可关闭。通用包不预置企业地址、算力审批凭据、云端镜像或模型权重。
+- 榜单可选用个人 [Artificial Analysis 密钥](https://artificialanalysis.ai/data-api/docs)。macOS 使用钥匙串，Windows 使用桌面宿主凭据服务保存新密钥，旧凭据仍可尝试读取。首启及定时刷新可能联网，可在「模型排行 → 定时任务」里关闭。通用包不预置企业地址、算力审批凭据、云端镜像或模型权重。
 
 ## 许可与反馈
 
-新增自有代码适用[免费闭源使用许可](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/EULA.md)，早期代码沿用[原 MIT 许可](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/LICENSE)。第三方许可见包内 THIRD-PARTY-LICENSES.txt。[Mediabunny 1.66.8 对应源码](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.1.2/third-party-mediabunny-1.66.8-src.zip)无需安装。
+新增自有代码适用[免费闭源使用许可](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/EULA.md)，早期代码沿用[原 MIT 许可](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/LICENSE)。第三方许可见包内 THIRD-PARTY-LICENSES.txt。[Mediabunny 1.66.8 对应源码](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.1.3/third-party-mediabunny-1.66.8-src.zip)无需安装。
 
 请先阅读[隐私说明](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/main/PRIVACY.md)。在 [Issues](https://github.com/WuMingZe01/ecommerce-visual-workbench/issues) 反馈时只附系统和插件版本、脱敏后的现象与步骤。不要上传业务素材、任务链接、账号或密钥。
