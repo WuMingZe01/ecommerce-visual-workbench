@@ -1,32 +1,49 @@
-# 视觉工作台 4.0.2 发行说明
+# 视觉工作台 4.1.2 发行说明
+
+公开分发状态以原仓库正式发行页为准。
 
 ## 本次改进
 
-- 文生图、图片编辑、文生视频和图生视频榜单统一显示「参考价格」。优先采用 APIKO 中文模型目录的人民币报价，缺少匹配报价时沿用原来源。点开详情可查看计价单位、档位和来源。
-- 「定时任务 → 调度状态」新增每天北京时间 08:55 的价格更新，可单独暂停或立即更新。错过后下次启动会补跑。原有 09:00 榜单更新独立运行。价格更新默认开启，即使原榜单任务已暂停，也可在「定时任务 → 调度状态」单独暂停价格更新。查询公开目录无需密钥，不消耗生成积分。
-- 缩放窗口时工具栏保持在主导航右侧，空间不足的导航项收进「更多」。调整窄窗的发布日期和官网按钮，方便核对模型。
+- 「视频增强」新增本机快速放大。在支持 WebCodecs 的宿主中，使用 Lanczos 3 调整画幅，保留原件，结果作为当前款色的新候选。该方式不生成新纹理，不调用云端模型。
+- macOS 个人工作台支持智星云单卡。一个款号下，同一工作流可选 1 至 6 条不同款色的素材，一次核价，共用租期和模型。每条素材分别复查外发授权，结果分别验收。个别任务未完成不影响已取回的成片。
+- 可按工作流预下载公开权重，检查、暂停和清理本机缓存。云端先核对已有模型，按实测速率和剩余时间决定是否从本机补传。下载中断后支持接续有效片段，进度与费用在原单查看。
+- 服装图生视频新增「套用缓慢推进」和「套用衣架轻摆」，保留已填写的动作。对满足显存和画幅要求的短片，SeedVR2 会调整编解码分块大小。
 
-参考价格用于选型，实际费用以生成时所选账号、规格和平台结算为准。公开报价读取失败时，保留最近 36 小时内有效的记录，过期后回到原来源。
+- 首页、图片制作和整单制作可打开「整套预排」。先比较两套方案，再按款采用「实拍优先 · AI 补缺色」或「整款统一 AI 模特」。选片、裁切、文案与排版分别保存。
+- 根据实际款色、上身照、平铺、供应商授权和已核定成图推荐方案。预排覆盖 19 张主图与 9 个详情模块。「只补缺色」只补可用的主选，不会自动下单。
+- 可沿用已核定的模特与场景，逐色复核服装、参考授权、价格和接收方。图片放大、详情长图与视频原始素材保留各自的来源信息。
+- 「单屏校样」可对照原图与已存成品，独立调整双拼裁切和文字位置，另存校样 JPG。正式采用仍须重排与复审。
+- 兼容旧订单与未完成任务，防止错款、串色或错误版本进入交付。旧档缺少来源或授权时需先恢复和核对。
+
+## 延续的 4.1.0 能力
+
+- 首页显示个人素材目录、可用空间及每款的制作进度。实拍套图支持逐色预选和确认，画布与分镜可以检查逐色绑定，剪辑可多选入轨。
+- 模型中心可返回原制作页。图片批次逐项保存收据，视频批次重开后可续查。个人成本明细分开统计预占、实扣和退款，可导出 CSV。
+- 设置中增加局域网团队中心，管理员可在本机创建团队、邀请成员、分配权限和额度，按版本审批并备份。团队服务默认关闭。
+- 云端视频增加按量增强与租卡的预检和任务恢复。在无法验证服务端费用上限或镜像时，自动付费入口保持关闭。原有优云视频工作台任务仍可查单。
+- 四榜按单位区分参考价格，定时任务从独立价格源更新。既有历史报价保留。Windows 可选榜单密钥改由宿主凭据服务受理。
 
 ## 用户安装
 
-使用 4.0.1 的用户请先保存工作并等待任务结束，打开「版本更新」，点击「检查更新」，看到 4.0.2 后选择「一键升级」，按提示确认并重启宿主。无需卸载原插件。
+正式发行页提供 4.1.2 后，使用旧版的用户请先保存工作并等待任务结束，打开「版本更新」，点击「检查更新」，看到 4.1.2 后选择「一键升级」，按提示确认并重启宿主。无需卸载原插件。
 
 在 DSH 桌面版中按 [README](README.md) 的固定版本地址安装或覆盖更新。使用自己的第三方服务账号时，请先阅读[隐私说明](PRIVACY.md)。版本变化见[更新记录](CHANGELOG.md)，使用范围见[发行许可](EULA.md)。
 
 ## 发布文件
 
+只安装工作台时，请下载同一版本的插件包与校验清单。
+
 | 文件 | 用途 |
 | --- | --- |
-| [dsh-visual-workbench.tgz](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v4.0.2/dsh-visual-workbench.tgz) | Windows 与 macOS 同一插件包 |
-| [SHA256SUMS.txt](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.0.2/SHA256SUMS.txt) | 插件包和第三方源码包的 SHA-256 |
-| [third-party-mediabunny-1.66.8-src.zip](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.0.2/third-party-mediabunny-1.66.8-src.zip) | 随附组件对应源码，无需安装 |
+| [dsh-visual-workbench.tgz](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v4.1.2/dsh-visual-workbench.tgz) | Windows 与 macOS 同一插件包 |
+| [SHA256SUMS.txt](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.1.2/SHA256SUMS.txt) | 插件包的 SHA-256 |
+| [third-party-mediabunny-1.66.8-src.zip](https://raw.githubusercontent.com/WuMingZe01/ecommerce-visual-workbench/main/distributions/v4.1.2/third-party-mediabunny-1.66.8-src.zip) | 随附组件对应源码，无需安装 |
 
-插件包根目录为 `package/`。包名 `dsh-visual-workbench`、插件标识 `visual-workbench`，版本 `4.0.2`。内含桌面宿主、客户端、语言包、图标、许可、说明和第三方声明。仓库根目录保留历史版本，当前发行包以固定版本目录为准。
+插件包根目录为 `package/`。包名 `dsh-visual-workbench`、插件标识 `visual-workbench`，版本 `4.1.2`。内含桌面宿主、客户端、语言包、图标、许可、说明和第三方声明。仓库根目录保留历史版本，当前发行包以固定版本目录为准。
 
 ## 校验
 
-macOS 用户在三个文件所在目录执行以下命令。
+macOS 用户在插件包与清单所在目录执行以下命令。
 
 ```sh
 shasum -a 256 -c SHA256SUMS.txt
@@ -36,27 +53,23 @@ Windows 用户在 PowerShell 进入同一目录，执行以下命令并逐行与
 
 ```powershell
 Get-Content -LiteralPath .\SHA256SUMS.txt
-Get-FileHash -Algorithm SHA256 -LiteralPath .\dsh-visual-workbench.tgz,.\third-party-mediabunny-1.66.8-src.zip | Format-List Path,Hash
+Get-FileHash -Algorithm SHA256 -LiteralPath .\dsh-visual-workbench.tgz | Format-List Path,Hash
 ```
 
 只下载插件包时，单独校验对应一行即可。摘要不符时暂停安装并从正式发布地址重新获取。
 
 ## 升级兼容性
 
-- 沿用 3.2.3、4.0.0 与 4.0.1 的插件标识、工作档存储键 `visual-workbench-studio`、媒体库 `visualWorkbenchMedia`、公版渠道凭据引用、榜单数据目录和定时设置。
+- 沿用 3.2.3、4.0.0、4.0.1 与 4.0.2 的插件标识、工作档存储键 `visual-workbench-studio`、媒体库 `visualWorkbenchMedia`、公版渠道凭据引用、榜单数据目录和定时设置。
 - 大型项目启用 `visual-workbench-studio.index401` 后，原存储键保留旧版可读的回退内容。后续修改保存在新索引里。备份应包含整个宿主配置和浏览器数据，不能只复制旧键。若旧版重新写入，先分别保留两边记录，再决定打开哪一份。
 - 旧版定时备份不会自动转存到其他盘。升级后请编辑备份计划，确认目标目录再启用。旧版 ZIP 继续保留在原浏览器中，可按需下载。
 - 4.0 系列首次写入已有宿主账本前保留 `model-center.json.bak-pre40`。该文件只覆盖当时的模型中心记录，不能代替工作空间、外置原件和系统凭据的独立备份。
 - 升级器会核对发行版本、发布文件大小、摘要和包结构。任务、下载、迁移或导出进行中，请完成后再更新。请先关闭同一配置下运行的其他宿主和预览版。旧版进程可能无法识别新版的跨进程保护。重启后先核对当前版本，若升级未生效，根据面板提示核实上次安装后再继续。
-- 如需回退，先备份更新后新增的工作。保留新旧两份数据，使用原安装包及升级前的备份副本复核。保留[4.0.1 发行页](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v4.0.1)、[4.0.0](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v4.0.0) 和 [3.2.3](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v3.2.3) 发行页供查找旧版本。不得删除已付费任务的原记录或为找回结果再次生成。
+- 如需回退，先备份更新后新增的工作。保留新旧两份数据，使用原安装包及升级前的备份副本复核。保留[4.0.2 发行页](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v4.0.2)、[4.0.1 发行页](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v4.0.1)、[4.0.0](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v4.0.0) 和 [3.2.3](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/tag/v3.2.3) 发行页供查找旧版本。不得删除已付费任务的原记录或为找回结果再次生成。
 
 ## 验证范围
 
-本版在 macOS 上核对了桌面宿主、外接盘、ExFAT 卷、实际商品排版、Photoshop 2024 读写和短片导出。Windows 分支以隔离的路径和进程夹具核对，未完成 Windows 真机兼容性验收。模型目录可以随账号及服务方变化。部分型号仅经接口和定价核验，可报价不代表已逐款付费验证。超过桌面取回限制或平台链接已失效时，需从原平台查单。
-
-优云 Flash VSR 的原片预检、结果对照、导出和中断恢复已用本地文件与模拟服务核对，尚未实测云端付费增强与结算。接口使用视频工作台积分。第三方模型可能出现失真、错字或不实卖点，商品交付前请对照实物逐件复核。
-
-使用固定桌面入口。临时网页的端口变化会影响工作档可见性。请保留原浏览器数据，先在原入口导出工作空间 ZIP。已核对 3.2.3 与 4.0.0 的样本工作档在不同地址下用 ZIP 手动恢复，未提供跨端口自动合并。
+macOS 已用合成素材验证本机放大、个人云机工作流以及隔离宿主的安装和数据回退。团队协作在同机独立进程与本机回环网络核验。Windows 路径和凭据采用隔离夹具验证，未在 Windows 真机和跨设备办公网运行。独立的按量增强、其他算力服务和账号目录需要各自的授权，预检不代表已通过实单验收。
 
 ## 维护者核验
 
