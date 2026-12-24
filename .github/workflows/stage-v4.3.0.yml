@@ -1,0 +1,129 @@
+name: Stage Visual Workbench 4.3.0 package blob
+'on':
+  push:
+    branches: [main]
+    paths: ['.github/workflows/stage-v4.3.0.yml']
+permissions: {}
+jobs:
+  stage:
+    if: >-
+      github.repository == 'WuMingZe01/ecommerce-visual-workbench' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event.before == 'e1259801ca4552897b64c55140af48346ab2095e' &&
+      github.event.forced == false && github.event.deleted == false &&
+      github.run_attempt == '1'
+    permissions:
+      contents: write
+    concurrency:
+      group: stage-v4.3.0
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Reassemble and verify the package blob
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_PROMPT_DISABLED: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          import base64
+          import hashlib
+          import json
+          import os
+          import re
+          import subprocess
+
+          REPO = "WuMingZe01/ecommerce-visual-workbench"
+          BASELINE = "e1259801ca4552897b64c55140af48346ab2095e"
+          WORKFLOW = ".github/workflows/stage-v4.3.0.yml"
+          PACKAGE_BLOB = "afc613d491c7d505ebff9e5d0cdd16c385ffc8c7"
+          PACKAGE_SHA256 = "8e3d902d56a4c14b0ff9a58eccb2bbda00152250a6ffce19332292df66317800"
+          PACKAGE_SIZE = 3228248
+          PARTS = (
+              ('7afcc298a647a48ccc5cde933a12890c24912a62', '26b5ac483143e7cbc006ebdc0596c321512f6ddf4b7d4dabdf77a4ab0bc4d81a', 393216),
+              ('78b9fb39860b872cc783516abf38e57675887e6c', 'ef3a416c01c8cd55a6be5e7641716e075c4537d250fbf5acf5de823ca6fa57f8', 393216),
+              ('a5c1faf707af40a5af70e6476bf222e37d3d0ca6', 'd4a56b75559bc657041b1bd290dc0286c29f325e95d1e7ca149040fffa559995', 393216),
+              ('692b967d1b51db5528f0d09d70dc809eab5b46c8', '6e1c904bc1ed1cc0240846eda91e3d53b7e2b1319827d74f05b0ba030141a9f2', 393216),
+              ('2fa8814f6ccf4707db2f931cf8b677b95e02a5e4', '416a74f0923b1eed7e74fbe7cd960e0a8fcbb58ce93058afbf9072974730fbfa', 393216),
+              ('2063566b97d09b2ccd19437b92d81d0c3ea5e234', '3b44cf03911ff72493a79bd78df6bdeb703bd90d187d3349b18bd741807c78cc', 393216),
+              ('eafea48ed4b5f636ad5178c0634410e1c4d7df43', 'fd32ab003301205c6a54a5dc864fda2f47317a8f8c4280a8a9606608271d286e', 393216),
+              ('b516ccbebc05c39704f2d63a62f30b56b0b1ff98', '9226c3c6f4454cce16dfb89fba210a02adc104c77f9097cea1a458e17b6e0706', 393216),
+              ('1529a4d8d9bc05028b3d09eb84ca807539098e2e', '85a738cf92f1ce2554a4fa5625401042534e748816283c733a661c520648dc4f', 82520),
+          )
+
+
+          def api(method, path, payload=None):
+              command = ["gh", "api", "--method", method, f"repos/{REPO}/{path}"]
+              data = None
+              if payload is not None:
+                  command.extend(["--input", "-"])
+                  data = json.dumps(payload)
+              result = subprocess.run(
+                  command, input=data, capture_output=True, text=True, check=False
+              )
+              if result.returncode:
+                  http_status = re.search(r"HTTP [0-9]{3}", result.stderr)
+                  status = http_status.group() if http_status else f"exit {result.returncode}"
+                  raise SystemExit(f"GitHub API failed: {method} {path} ({status})")
+              try:
+                  return json.loads(result.stdout)
+              except json.JSONDecodeError:
+                  raise SystemExit(f"Invalid GitHub API response: {method} {path}")
+
+
+          def verify_main(run_sha):
+              ref = api("GET", "git/ref/heads/main")
+              head = ref["object"]
+              if ref["ref"] != "refs/heads/main" or head["type"] != "commit" or head["sha"] != run_sha:
+                  raise SystemExit("Main is not at the expected workflow commit")
+
+
+          def verify_content(content, expected_blob, expected_sha256, expected_size, label):
+              header = f"blob {len(content)}".encode("ascii") + b"\0"
+              if (
+                  len(content) != expected_size
+                  or hashlib.sha256(content).hexdigest() != expected_sha256
+                  or hashlib.sha1(header + content).hexdigest() != expected_blob
+              ):
+                  raise SystemExit(f"Content verification failed: {label}")
+
+
+          run_sha = os.environ["GITHUB_SHA"]
+          if os.environ["GITHUB_REPOSITORY"] != REPO or not re.fullmatch(r"[0-9a-f]{40}", run_sha):
+              raise SystemExit("Unexpected repository or run commit")
+          verify_main(run_sha)
+          commit = api("GET", f"commits/{run_sha}")
+          if (
+              commit["sha"] != run_sha
+              or [p["sha"] for p in commit["parents"]] != [BASELINE]
+              or [(f["filename"], f["status"]) for f in commit["files"]] != [(WORKFLOW, "added")]
+          ):
+              raise SystemExit("Unexpected workflow commit parent or changed files")
+
+          chunks = []
+          for index, (blob, digest, size) in enumerate(PARTS, start=1):
+              response = api("GET", f"git/blobs/{blob}")
+              if response["sha"] != blob or response["encoding"] != "base64" or response["size"] != size:
+                  raise SystemExit(f"Invalid Git blob metadata for part {index}")
+              encoded = response["content"].replace("\r", "").replace("\n", "")
+              try:
+                  chunk = base64.b64decode(encoded, validate=True)
+              except ValueError:
+                  raise SystemExit(f"Invalid Base64 for part {index}")
+              verify_content(chunk, blob, digest, size, f"part {index}")
+              chunks.append(chunk)
+              print(f"Verified part {index} of {len(PARTS)} ({size} bytes)")
+
+          package = b"".join(chunks)
+          verify_content(package, PACKAGE_BLOB, PACKAGE_SHA256, PACKAGE_SIZE, "complete package")
+          verify_main(run_sha)
+          staged = api("POST", "git/blobs", {
+              "encoding": "base64",
+              "content": base64.b64encode(package).decode("ascii"),
+          })
+          if staged["sha"] != PACKAGE_BLOB:
+              raise SystemExit("GitHub returned an unexpected staged blob ID")
+          print(f"Verified staged package blob {PACKAGE_BLOB} ({PACKAGE_SIZE} bytes)")
+          PYTHON
