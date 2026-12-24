@@ -1,0 +1,132 @@
+name: Publish Visual Workbench 5.0.0
+'on':
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v5.0.0.yml']
+permissions: {}
+jobs:
+  release:
+    if: >-
+      github.repository == 'WuMingZe01/ecommerce-visual-workbench' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event.before == 'c099e6a6d1d084e67b3e361559391e36f413a8f2' &&
+      github.event.forced == false && github.event.deleted == false && github.run_attempt == '1'
+    permissions:
+      contents: write
+    concurrency:
+      group: release-v5.0.0
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      RELEASE_TARGET: 'c099e6a6d1d084e67b3e361559391e36f413a8f2'
+    steps:
+      - name: Verify release assets from the pinned commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TARGET" =~ ^[0-9a-f]{40}$ ]]
+          base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$RELEASE_TARGET/distributions/v5.0.0"
+          while read -r digest bytes name; do
+            curl --proto '=https' -fsS --retry 4 --retry-all-errors "$base/$name" -o "$name"
+            printf '%s  %s\n' "$digest" "$name" | sha256sum --strict --check -
+            test "$(wc -c < "$name" | tr -d '[:space:]')" = "$bytes"
+          done <<'ASSETS'
+          d9a8fcb6f00a9100ef126fa1b40783333d3183f398677981457831e1069579f3 6999164 dsh-visual-workbench.tgz
+          ff6186800a90ff7ffeb16ef60cf1b11c117ff049f6116ab975af05e0b8bbcff7 195 SHA256SUMS.txt
+          b7356443ef17cb3b9610d59ef970b12441d8ad0c3184383330064fb4b6ca690d 534852 third-party-mediabunny-1.66.8-src.zip
+          ASSETS
+          sha256sum --strict --check SHA256SUMS.txt
+      - name: Verify the draft and publish as latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES: |
+            **[下载视觉工作台 5.0.0](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v5.0.0/dsh-visual-workbench.tgz)** · [校验清单](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v5.0.0/SHA256SUMS.txt) · [安装和使用](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/v5.0.0/README.md)
+
+            ## 主要变化
+
+            - 首页可以从一张原图开始制作，原件可跨修图、套版、视频和无限画布复用。可在画布间切换、复制、归档及继续编辑。
+            - 详情页支持在授权 PSD 母版的副本上分配款色、图位和文案，检查异常并回收分层稿。复杂回填需要单独的本机 Photoshop 流程。
+            - 服装批量默认展示整件，重新交付时核对原件。视频导出改进了转场、封面和中断恢复。大型完整备份会核验清单和原件。
+
+            ## 使用前请留意
+
+            本版沿用 4.3.0 免费闭源许可。[许可](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/v5.0.0/EULA.md) · [隐私](https://github.com/WuMingZe01/ecommerce-visual-workbench/blob/v5.0.0/PRIVACY.md) · [Mediabunny 对应源码](https://github.com/WuMingZe01/ecommerce-visual-workbench/releases/download/v5.0.0/third-party-mediabunny-1.66.8-src.zip)
+
+            在 macOS 隔离 DSH 中验证了 4.3.0 升级、回退、重装、完整和引用档恢复。安装包和随包文档保留候选阶段标识。请先备份工作档、外置原件及旧安装包，在独立配置用副本验证后再决定是否迁移。
+
+            - 未通过 Windows 实机、真实企业母版、美工真人试用或生产领猫验收。公版不含企业连接器和 Photoshop 伴侣。模型与业务回环使用测试资料，第三方模型可能收费。
+            - 旧画布文字与新上传的图片可能重叠，可手动移开。紧凑窗口的部分工具操作仍需复验。
+            - 历史 PSD 回执可能因文字框或文案变化无法复用。请核实图文、字形、版本和批次，保留原稿。超时后先检查原回执，避免重复执行。分层输出使用合成样本验证，不建议直接用于无人复核的生产交付。
+
+            安装包 SHA-256 为 `d9a8fcb6f00a9100ef126fa1b40783333d3183f398677981457831e1069579f3`。
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          tag=v5.0.0
+          assets=(dsh-visual-workbench.tgz third-party-mediabunny-1.66.8-src.zip SHA256SUMS.txt)
+          test -n "$RELEASE_NOTES"
+          test "${RELEASE_NOTES%$'\n'}" != '__'NOTES'__'
+
+          check_refs() {
+            local main latest tag_count
+            main="$(gh api "$repo/git/ref/heads/main" --jq '.object.sha')"
+            latest="$(gh api "$repo/releases/latest" --jq '.tag_name')"
+            tag_count="$(gh api "$repo/git/matching-refs/tags/$tag" --jq '[.[] | select(.ref == "refs/tags/v5.0.0")] | length')"
+            [[ "$main" == "$GITHUB_SHA" && "$latest" == v4.3.0 && "$tag_count" == 0 ]] || {
+              printf 'Release prerequisites failed (main=%s, latest=%s, matching tags=%s)\n' "$main" "$latest" "$tag_count" >&2
+              return 1
+            }
+          }
+
+          release_ids() {
+            gh api --paginate "$repo/releases?per_page=100" --jq '.[] | select(.tag_name == "v5.0.0") | .id'
+          }
+
+          gh api "$repo/commits/$GITHUB_SHA" | jq -e --arg target "$RELEASE_TARGET" '
+            (.parents | length) == 1 and .parents[0].sha == $target and
+            (.files | length) == 1 and .files[0].status == "added" and
+            .files[0].filename == ".github/workflows/release-v5.0.0.yml"'
+          check_refs
+          existing="$(release_ids)"
+          test -z "$existing"
+
+          printf '%s' "$RELEASE_NOTES" > notes.md
+          gh release create "$tag" --draft --repo "$GITHUB_REPOSITORY" --target "$RELEASE_TARGET" \
+            --title '视觉工作台 5.0.0' --notes-file notes.md "${assets[@]}"
+          id="$(release_ids)"
+          [[ "$id" =~ ^[0-9]+$ ]]
+          gh api "$repo/releases/$id" > draft.json
+          python3 - "${assets[@]}" <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import sys
+
+          release = json.loads(Path("draft.json").read_text())
+          if (
+              release["draft"] is not True
+              or release["prerelease"] is not False
+              or release["tag_name"] != "v5.0.0"
+              or release["target_commitish"] != os.environ["RELEASE_TARGET"]
+          ):
+              raise SystemExit("Unexpected draft state, tag, or target")
+          assets = release["assets"]
+          names = sys.argv[1:]
+          if sorted(asset["name"] for asset in assets) != sorted(names):
+              raise SystemExit("Unexpected draft asset names")
+          for asset in assets:
+              path = Path(asset["name"])
+              size = path.stat().st_size
+              digest = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+              if asset["state"] != "uploaded" or asset["size"] != size or asset["digest"] != digest:
+                  raise SystemExit(f"Draft verification failed for {path.name}")
+              print("Verified", path.name, size, digest)
+          PY
+          check_refs
+          gh api --method PATCH "$repo/releases/$id" -F draft=false -F prerelease=false -f make_latest=true --jq '.html_url'
+          gh api "$repo/releases/latest" | jq -e --argjson id "$id" --arg tag "$tag" \
+            '.id == $id and .tag_name == $tag and .draft == false and .prerelease == false'
+          test "$(gh api "$repo/commits/tags/$tag" --jq '.sha')" = "$RELEASE_TARGET"
